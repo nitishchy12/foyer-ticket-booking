@@ -1,3 +1,5 @@
+import { Admin } from "./admin/Admin";
+import { History } from "./bookings/History";
 import { Discovery } from "./events/Discovery";
 import { useEffect, useState } from "react";
 import {
@@ -109,6 +111,10 @@ export default function App() {
       <main id="main" className="content">
         <Routes>
           <Route path="/events" element={<Discovery token={session.token} />} />
+          <Route path="/bookings" element={<History token={session.token} />} />
+          {session.user.role === "ADMIN" && (
+            <Route path="/admin" element={<Admin token={session.token} />} />
+          )}
           <Route path="*" element={<Navigate replace to="/events" />} />
         </Routes>
       </main>

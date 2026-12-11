@@ -984,3 +984,139 @@ dialog::backdrop {
     font-size: 0.75rem;
   }
 }
+.page-intro {
+  margin: 0.7rem 0 2rem;
+}
+.page-intro h1 {
+  font-size: clamp(2.55rem, 5vw, 4rem);
+}
+.page-intro .lead {
+  margin-top: 0.75rem;
+}
+.page-intro .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.admin-heading {
+  display: flex;
+  gap: 1rem;
+  align-items: end;
+  justify-content: space-between;
+}
+.actions,
+.manage-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.form-note {
+  font-size: 0.85rem;
+}
+.form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.manage-list,
+.history-grid {
+  margin-top: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+.manage-item,
+.history-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.2rem;
+}
+.manage-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  align-items: center;
+  gap: 1.5rem;
+}
+.manage-item .eyebrow {
+  margin: 0 0 0.4rem;
+}
+.manage-item .muted {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+}
+.inventory {
+  display: grid;
+  font-size: 0.79rem;
+  color: var(--muted);
+}
+.inventory strong {
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+.history-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.history-top,
+.history-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.history-top {
+  margin-bottom: 0.85rem;
+}
+.history-foot {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+.history-card .receipt {
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+  gap: 0.5rem;
+}
+.status-pill {
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+}
+.confirmed {
+  color: #37503e;
+  background: #e5f1dd;
+}
+.cancelled {
+  color: #643d40;
+  background: #f4e3df;
+}
+@media (max-width: 840px) {
+  .manage-item {
+    grid-template-columns: 1fr 115px;
+  }
+  .manage-actions {
+    grid-column: 1/-1;
+    justify-content: flex-start;
+  }
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 550px) {
+  .admin-heading {
+    flex-direction: column;
+    align-items: start;
+  }
+  .manage-item {
+    gap: 0.8rem;
+    grid-template-columns: 1fr 75px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .nav-wrap nav a {
+    padding: 0.48rem 0.52rem;
+  }
+  .actions {
+    justify-content: stretch;
+  }
+  .actions button {
+    flex: 1;
+  }
+}
