@@ -1,3 +1,4 @@
+import { Discovery } from "./events/Discovery";
 import { useEffect, useState } from "react";
 import {
   Navigate,
@@ -107,7 +108,7 @@ export default function App() {
       </header>
       <main id="main" className="content">
         <Routes>
-          <Route path="/events" element={<h1>Discover events</h1>} />
+          <Route path="/events" element={<Discovery token={session.token} />} />
           <Route path="*" element={<Navigate replace to="/events" />} />
         </Routes>
       </main>
