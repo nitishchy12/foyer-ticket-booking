@@ -126,3 +126,154 @@ describe("create an event", () => {
     }
   });
 });
+
+describe("event discovery", () => {
+  const tag = code();
+  let morning, matinee, evening, past, deleted, atBoundary;
+  const search = (params) =>
+    request(app)
+      .get(catalog + "/search")
+      .set("Authorization", customerAuth)
+      .query(params);
+  beforeAll(async () => {
+    const day = new Date(
+      future(120).toISOString().slice(0, 10) + "T00:00:00.000Z",
+    ).getTime();
+    const seed = (name, venue, hour, category, price, extra = {}) =>
+      makeEvent({
+        name: tag + " " + name,
+        venue: tag + " " + venue,
+        category,
+        startsAt: new Date(day + hour * 3600000),
+        ticketPrice: price,
+        ...extra,
+      });
+    [morning, matinee, evening, past, deleted, atBoundary] = await Promise.all([
+      seed("Brass 100%", "Grand Stage", 1, "Concert", "24.50"),
+      seed("Strings", "Studio", 9, "Theatre", "31.75", { seatsAvailable: 0 }),
+      seed("Strings XL", "Studio Loft", 9, "Concert", "70.05"),
+      seed("Archive", "Archive", 0, "Other", "1.00", { startsAt: future(-1) }),
+      seed("Removed", "Archive", 0, "Other", "1.00", {
+        deletedAt: new Date(NOW),
+      }),
+      seed("Started", "Archive", 0, "Other", "1.00", {
+        startsAt: new Date(NOW),
+      }),
+    ]);
+  });
+
+  test("authenticates both catalog endpoints", async () => {
+    for (const path of [catalog, catalog + "/search"]) {
+      expect((await request(app).get(path)).status).toBe(401);
+    }
+  });
+
+  test("lists upcoming rows including sold-out, excludes removed and started events", async () => {
+    const res = await request(app)
+      .get(catalog)
+      .set("Authorization", customerAuth)
+      .query({ name: tag, pageSize: 20 });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ page: 1, pageSize: 20, total: 3 });
+    const ids = res.body.items.map((event) => event.id);
+    expect(ids).toEqual([morning.id, ...[matinee.id, evening.id].sort()]);
+    expect(ids).not.toEqual(
+      expect.arrayContaining([past.id, deleted.id, atBoundary.id]),
+    );
+    expect(
+      res.body.items.find((event) => event.id === matinee.id).seatsAvailable,
+    ).toBe(0);
+  });
+
+  test("stable page ordering breaks start-time ties by id", async () => {
+    const pages = await Promise.all(
+      [1, 2, 3, 4].map((page) => search({ name: tag, pageSize: 1, page })),
+    );
+    for (const response of pages) expect(response.body.total).toBe(3);
+    expect(pages.flatMap((p) => p.body.items.map((e) => e.id))).toEqual([
+      morning.id,
+      ...[matinee.id, evening.id].sort(),
+    ]);
+    expect(pages[3].body.items).toEqual([]);
+  });
+
+  test("partial name and venue are case insensitive and treat SQL wildcards as literal text", async () => {
+    expect(
+      (
+        await search({ name: tag.toLowerCase() + " brass 100%" })
+      ).body.items.map((e) => e.id),
+    ).toEqual([morning.id]);
+    expect((await search({ name: tag + " Brass 1_0%" })).body.items).toEqual(
+      [],
+    );
+    expect(
+      (await search({ venue: tag.toLowerCase() + " studio" })).body.total,
+    ).toBe(2);
+    expect(
+      (await search({ venue: tag.toLowerCase() + " grand st" })).body.total,
+    ).toBe(1);
+  });
+
+  test("category and price filters work independently and in combination", async () => {
+    expect((await search({ name: tag, category: "cONCert" })).body.total).toBe(
+      2,
+    );
+    expect((await search({ name: tag, minPrice: "31.75" })).body.total).toBe(2);
+    expect((await search({ name: tag, maxPrice: "24.50" })).body.total).toBe(1);
+    expect(
+      (
+        await search({
+          name: tag + " Strings",
+          venue: "studio",
+          category: "concert",
+          minPrice: "70.05",
+          maxPrice: "70.05",
+        })
+      ).body.items.map((e) => e.id),
+    ).toEqual([evening.id]);
+    expect(
+      (await search({ name: tag, category: "Sports" })).body.items,
+    ).toEqual([]);
+  });
+
+  test("date-only end bounds cover the full UTC day; explicit instant bounds are inclusive", async () => {
+    const isoDay = morning.startsAt.toISOString().slice(0, 10);
+    const instant = morning.startsAt.toISOString();
+    expect(
+      (await search({ name: tag, startDate: isoDay, endDate: isoDay })).body
+        .total,
+    ).toBe(3);
+    expect(
+      (
+        await search({ name: tag, startDate: instant, endDate: instant })
+      ).body.items.map((e) => e.id),
+    ).toEqual([morning.id]);
+    expect(
+      (
+        await search({
+          name: tag,
+          endDate: new Date(morning.startsAt.getTime() - 1).toISOString(),
+        })
+      ).body.total,
+    ).toBe(0);
+  });
+
+  test.each([
+    { startDate: "2030-02-30" },
+    { endDate: "garbage" },
+    { startDate: "2028-01-02", endDate: "2028-01-01" },
+    { minPrice: "10", maxPrice: "9.99" },
+    { minPrice: "-1" },
+    { maxPrice: "1e4" },
+    { category: "Pottery" },
+    { page: "0" },
+    { pageSize: "101" },
+    { page: "1.5" },
+    { page: "1000001" },
+    { sort: "random" },
+  ])("rejects malformed filter or pagination %j", async (query) => {
+    const res = await search(query);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+  });
+});
