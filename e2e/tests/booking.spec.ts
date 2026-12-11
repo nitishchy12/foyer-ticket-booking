@@ -137,8 +137,15 @@ test("guest registers, signs in, filters the live catalog, buys two tickets and 
 }) => {
   const show = shows[0];
   await page.goto("/login");
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
   await capture(page, "login");
+  await audit(page);
   await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Create an account" }),
+  ).toBeVisible();
   await capture(page, "registration");
   await page.getByLabel("Name", { exact: true }).fill(patron.name);
   await page.getByLabel("Email", { exact: true }).fill(patron.email);
@@ -197,11 +204,32 @@ test("guest registers, signs in, filters the live catalog, buys two tickets and 
   await page
     .getByRole("button", { name: "Cancel booking", exact: true })
     .click();
+  const cancellation = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/bookings/" + booking.id + "/cancel") &&
+      r.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "Confirm cancellation" }).click();
-  await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+  const cancelled = await cancellation;
+  expect(cancelled.status()).toBe(200);
+  expect(await cancelled.json()).toMatchObject({
+    id: booking.id,
+    status: "CANCELLED",
+  });
+  await expect(
+    page.getByRole("term").filter({ hasText: /^Cancelled at$/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Cancel booking" }),
+  ).toBeDisabled();
   await capture(page, "cancelled-booking");
   await page.reload();
-  await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("term").filter({ hasText: /^Cancelled at$/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Cancel booking" }),
+  ).toBeDisabled();
   expect((await eventInCatalog(request, show.name))[0].seatsAvailable).toBe(
     show.seats,
   );
@@ -214,6 +242,7 @@ test("administrator creates, edits, increases capacity and archives an event", a
   await signIn(page, admin);
   await page.getByRole("link", { name: "Manage events" }).click();
   await expect(page.getByText(shows[0].name, { exact: true })).toBeVisible();
+  await audit(page);
   await capture(page, "admin");
   await page.getByRole("button", { name: "Create event", exact: true }).click();
   const form = page.getByRole("dialog");
