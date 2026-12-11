@@ -102,3 +102,28 @@ test("custom Prisma schema selects the same PostgreSQL search path used by row l
     await scoped.$disconnect();
   }
 });
+
+test("a refused PostgreSQL connection makes readiness return the documented 503", async () => {
+  const net = require("node:net");
+  const { database } = require("../dist/config");
+  const socket = net.createServer();
+  await new Promise((resolve) => socket.listen(0, "127.0.0.1", resolve));
+  const { port } = socket.address();
+  await new Promise((resolve) => socket.close(resolve));
+  const db = database(
+    `postgresql://audit@127.0.0.1:${port}/event_test?connect_timeout=2`,
+  );
+  try {
+    const reply = await request(createApp({ ...ctx, db }))
+      .get("/ready")
+      .expect(503);
+    expect(reply.body).toEqual({
+      error: {
+        code: "SERVICE_UNAVAILABLE",
+        message: "Service temporarily unavailable. Try again.",
+      },
+    });
+  } finally {
+    await db.$disconnect();
+  }
+});
