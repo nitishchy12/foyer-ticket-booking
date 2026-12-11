@@ -176,5 +176,17 @@ export function eventsRouter(ctx: Context) {
     });
     res.json(presentEvent(event));
   });
+  router.delete("/:id", admin, async (req, res) => {
+    await ctx.db.$transaction(async (tx) => {
+      const row = await lockEvent(tx, req.params.id);
+      if (row.deletedAt)
+        throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
+      await tx.event.update({
+        where: { id: row.id },
+        data: { deletedAt: ctx.now() },
+      });
+    });
+    res.sendStatus(204);
+  });
   return router;
 }
