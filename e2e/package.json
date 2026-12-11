@@ -1,0 +1,13 @@
+{
+  "name": "ticket-desk-browser-checks",
+  "private": true,
+  "scripts": {
+    "test": "node run.mjs",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "pg": "^8.23.1"
+  }
+}
