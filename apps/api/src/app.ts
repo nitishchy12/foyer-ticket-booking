@@ -93,6 +93,8 @@ export function createApp(
       ["P1001", "P1002", "P2024", "P2028", "P2034", "ECONNREFUSED"].includes(
         err.code,
       ) ||
+      (err.code === "P2010" &&
+        err.meta?.driverAdapterError?.cause?.kind === "DatabaseNotReachable") ||
       err instanceof Prisma.PrismaClientInitializationError
     )
       problem = new Problem(
