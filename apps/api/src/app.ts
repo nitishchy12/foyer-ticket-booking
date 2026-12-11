@@ -1,3 +1,4 @@
+import { bookingsRouter } from "./bookings";
 import { eventsRouter } from "./events";
 import { authRouter, authenticate } from "./auth";
 import express, { type ErrorRequestHandler } from "express";
@@ -43,7 +44,7 @@ export function createApp(ctx: Context, origin = "http://localhost:5173") {
   app.use("/api/auth", authRouter(ctx));
   app.use("/api", authenticate(ctx));
   app.use("/api/events", eventsRouter(ctx));
-  // Feature routes
+  app.use("/api", bookingsRouter(ctx));
   app.use((_req, _res, next) =>
     next(new Problem(404, "NOT_FOUND", "Route not found.")),
   );
