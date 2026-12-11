@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import "@fontsource-variable/dm-sans/latin.css";
+import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource/archivo-black/latin-400.css";
 import "./styles.css";
 import App from "./App";
