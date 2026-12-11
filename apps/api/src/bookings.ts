@@ -68,6 +68,44 @@ async function purchase(
     return present(booking, event.startsAt);
   });
 }
+async function cancel(ctx: Context, userId: string, bookingId: string) {
+  return ctx.db.$transaction(async (tx) => {
+    const where = { id: bookingId };
+    const missing = new Problem(404, "BOOKING_NOT_FOUND", "Booking not found.");
+    const reference = await tx.booking.findUnique({
+      where,
+      select: { eventId: true },
+    });
+    if (!reference) throw missing;
+    // All writers for a booking acquire its immutable parent event first.
+    const event = await lockEvent(tx, reference.eventId);
+    const booking = await tx.booking.findUnique({ where });
+    if (!booking) throw missing;
+    if (booking.userId !== userId)
+      throw new Problem(
+        403,
+        "FORBIDDEN",
+        "This booking belongs to another account.",
+      );
+    if (booking.status === "CANCELLED")
+      throw new Problem(
+        409,
+        "BOOKING_ALREADY_CANCELLED",
+        "This booking has already been cancelled.",
+      );
+    const now = ctx.now();
+    requireUpcoming(event, now);
+    const cancelled = await tx.booking.update({
+      where,
+      data: { status: "CANCELLED", cancelledAt: now },
+    });
+    await tx.event.update({
+      where: { id: event.id },
+      data: { seatsAvailable: { increment: booking.ticketCount } },
+    });
+    return present(cancelled, event.startsAt);
+  });
+}
 export function bookingsRouter(ctx: Context) {
   const router = Router();
   router.post("/events/:id/book", async (req, res) => {
@@ -85,6 +123,12 @@ export function bookingsRouter(ctx: Context) {
       orderBy: [{ bookedAt: "desc" }, { id: "desc" }],
     });
     res.json(rows.map(({ event, ...row }) => present(row, event.startsAt)));
+  });
+  router.post("/bookings/:id/cancel", async (req, res) => {
+    z.strictObject({}).parse(req.body ?? {});
+    res.json(
+      await cancel(ctx, res.locals.user.id, z.uuid().parse(req.params.id)),
+    );
   });
   return router;
 }
