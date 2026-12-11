@@ -512,3 +512,49 @@ describe("catalog mutations racing with a purchase", () => {
     expect(retry.body.error.code).toBe("EVENT_NOT_FOUND");
   });
 });
+
+test("a booking overlapping a seat addition preserves both inventory changes", async () => {
+  const event = await makeEvent({ seatsAvailable: 4 });
+  const [sale, addition] = await Promise.all([
+    request(app)
+      .post(catalog + "/" + event.id + "/book")
+      .set("Authorization", customerAuth)
+      .send({ tickets: 2 }),
+    request(app)
+      .post(catalog + "/" + event.id + "/add-seats")
+      .set("Authorization", adminAuth)
+      .send({ seats: 7 }),
+  ]);
+  expect(sale.status).toBe(201);
+  expect(addition.status).toBe(200);
+  expect(
+    await db.event.findUniqueOrThrow({ where: { id: event.id } }),
+  ).toMatchObject({ seatsAvailable: 9, totalSeats: 11 });
+  expect(
+    await db.booking.count({
+      where: { eventId: event.id, ticketCount: 2, status: "CONFIRMED" },
+    }),
+  ).toBe(1);
+});
+
+test("PostgreSQL independently rejects invalid inventory, price and noncanonical code", async () => {
+  const event = await makeEvent();
+  for (const data of [
+    { seatsAvailable: -1 },
+    { seatsAvailable: event.totalSeats + 1 },
+    { totalSeats: 1000000001 },
+    { ticketPrice: "-0.01" },
+    { eventCode: event.eventCode.toLowerCase() },
+  ]) {
+    await expect(
+      db.event.update({ where: { id: event.id }, data }),
+    ).rejects.toThrow();
+  }
+  expect(
+    await db.event.findUniqueOrThrow({ where: { id: event.id } }),
+  ).toMatchObject({
+    eventCode: event.eventCode,
+    seatsAvailable: event.seatsAvailable,
+    totalSeats: event.totalSeats,
+  });
+});
