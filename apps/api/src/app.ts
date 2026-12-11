@@ -1,3 +1,4 @@
+import { authRouter } from "./auth";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -38,6 +39,7 @@ export function createApp(ctx: Context, origin = "http://localhost:5173") {
     await ctx.db.$queryRaw`SELECT 1`;
     res.json({ status: "ready" });
   });
+  app.use("/api/auth", authRouter(ctx));
   // Feature routes
   app.use((_req, _res, next) =>
     next(new Problem(404, "NOT_FOUND", "Route not found.")),
