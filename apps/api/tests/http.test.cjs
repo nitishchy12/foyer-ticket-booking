@@ -127,3 +127,24 @@ test("a refused PostgreSQL connection makes readiness return the documented 503"
     await db.$disconnect();
   }
 });
+
+test("malformed URL identifiers and unsupported request encodings are client errors", async () => {
+  const { makeUser, token } = require("./harness.cjs");
+  const user = await makeUser("ADMIN");
+  const path = await request(app)
+    .delete("/api/events/%")
+    .set("Authorization", "Bearer " + token(user));
+  const charset = await request(app)
+    .post("/api/auth/login")
+    .set("Content-Type", "application/json; charset=iso-8859-1")
+    .send("{}");
+  const encoding = await request(app)
+    .post("/api/auth/login")
+    .set("Content-Encoding", "unsupported")
+    .type("json")
+    .send("{}");
+  for (const response of [path, charset, encoding]) {
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  }
+});
