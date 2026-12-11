@@ -385,3 +385,66 @@ describe("archive an event", () => {
     expect((await del(randomUUID())).body.error.code).toBe("EVENT_NOT_FOUND");
   });
 });
+
+describe("seat additions", () => {
+  const add = (id, body, auth = adminAuth) =>
+    request(app)
+      .post(catalog + "/" + id + "/add-seats")
+      .set("Authorization", auth)
+      .send(body);
+
+  test("simultaneous additions persist each increment in capacity and availability", async () => {
+    const event = await makeEvent({ totalSeats: 20, seatsAvailable: 10 });
+    const results = await Promise.all(
+      [2, 3, 4, 5].map((seats) => add(event.id, { seats })),
+    );
+    expect(results.map((r) => r.status)).toEqual([200, 200, 200, 200]);
+    expect(
+      await db.event.findUniqueOrThrow({ where: { id: event.id } }),
+    ).toMatchObject({ seatsAvailable: 24, totalSeats: 34 });
+  });
+
+  test("rejects malformed seat additions without changing inventory", async () => {
+    const event = await makeEvent();
+    for (const body of [
+      { seats: 0 },
+      { seats: -1 },
+      { seats: 1.5 },
+      { seats: "3" },
+      {},
+      { seats: 1000000001 },
+      { seats: 1, admin: true },
+    ]) {
+      expect((await add(event.id, body)).status).toBe(400);
+    }
+    expect(
+      await db.event.findUniqueOrThrow({ where: { id: event.id } }),
+    ).toMatchObject({
+      seatsAvailable: event.seatsAvailable,
+      totalSeats: event.totalSeats,
+    });
+  });
+
+  test("reserves enough integer space for outstanding tickets to be cancelled", async () => {
+    const event = await makeEvent({
+      totalSeats: 1000000000,
+      seatsAvailable: 1,
+    });
+    const result = await add(event.id, { seats: 1 });
+    expect(result.status).toBe(409);
+    expect(result.body.error.code).toBe("CAPACITY_LIMIT_EXCEEDED");
+    expect(
+      (await db.event.findUniqueOrThrow({ where: { id: event.id } }))
+        .seatsAvailable,
+    ).toBe(1);
+  });
+
+  test("protects the route and rejects missing and deleted events", async () => {
+    const event = await makeEvent({ deletedAt: new Date(NOW) });
+    const path = catalog + "/" + event.id + "/add-seats";
+    expect((await request(app).post(path).send({ seats: 1 })).status).toBe(401);
+    expect((await add(event.id, { seats: 1 }, customerAuth)).status).toBe(403);
+    expect((await add(event.id, { seats: 1 })).status).toBe(404);
+    expect((await add(randomUUID(), { seats: 1 })).status).toBe(404);
+  });
+});
