@@ -89,3 +89,16 @@ test("production entrypoint serves OpenAPI and closes the listening socket and p
   }
   expect(live.listener.listening).toBe(false);
 });
+test("custom Prisma schema selects the same PostgreSQL search path used by row locks", async () => {
+  const { database } = require("../dist/config");
+  const url = new URL(settings().DATABASE_URL);
+  url.searchParams.set("schema", "event_lock_scope");
+  url.searchParams.delete("options");
+  const scoped = database(url.href);
+  try {
+    const rows = await scoped.$queryRawUnsafe("SHOW search_path");
+    expect(rows[0].search_path).toBe("event_lock_scope");
+  } finally {
+    await scoped.$disconnect();
+  }
+});
