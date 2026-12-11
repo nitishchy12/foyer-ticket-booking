@@ -1,1 +1,116 @@
-export default function App() {return null}
+import { useEffect, useState } from "react";
+import {
+  Navigate,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { Compass, Ticket, SlidersHorizontal, LogOut } from "lucide-react";
+import { AuthPage, Brand } from "./auth/AuthPage";
+import { readSession, saveSession, type Session } from "./lib/api";
+export default function App() {
+  const [session, setSession] = useState(readSession);
+  const [expired, setExpired] = useState(false);
+  const query = useQueryClient(),
+    navigate = useNavigate(),
+    location = useLocation();
+  useEffect(() => {
+    function expire() {
+      saveSession(null);
+      setSession(null);
+      query.clear();
+      setExpired(true);
+    }
+    window.addEventListener("foyer:expired", expire);
+    return () => window.removeEventListener("foyer:expired", expire);
+  }, [query]);
+  function signIn(next: Session) {
+    saveSession(next);
+    setSession(next);
+    setExpired(false);
+    const dest = location.state?.from;
+    navigate(
+      ["/events", "/bookings", "/admin"].includes(dest) ? dest : "/events",
+      { replace: true },
+    );
+  }
+  if (!session) {
+    return (
+      <Routes>
+        {["login", "register"].map((page) => (
+          <Route
+            key={page}
+            path={"/" + page}
+            element={
+              <AuthPage
+                key={page}
+                registering={page === "register"}
+                onSuccess={signIn}
+                expired={expired}
+              />
+            }
+          />
+        ))}
+        <Route
+          path="*"
+          element={
+            <Navigate to="/login" replace state={{ from: location.pathname }} />
+          }
+        />
+      </Routes>
+    );
+  }
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header className="topbar">
+        <div className="nav-wrap">
+          <NavLink aria-label="Foyer home" to="/events" className="home-link">
+            <Brand />
+          </NavLink>
+          <nav aria-label="Main navigation">
+            <NavLink to="/events">
+              <Compass />
+              Discover
+            </NavLink>
+            <NavLink to="/bookings">
+              <Ticket />
+              My bookings
+            </NavLink>
+            {session.user.role === "ADMIN" && (
+              <NavLink to="/admin">
+                <SlidersHorizontal />
+                Manage events
+              </NavLink>
+            )}
+          </nav>
+          <button
+            className="signout"
+            onClick={() => {
+              saveSession(null);
+              setSession(null);
+              setExpired(false);
+              query.clear();
+              navigate("/login", { replace: true });
+            }}
+            aria-label="Sign out"
+          >
+            <LogOut size={17} />
+            <span>Sign out</span>
+          </button>
+        </div>
+      </header>
+      <main id="main" className="content">
+        <Routes>
+          <Route path="/events" element={<h1>Discover events</h1>} />
+          <Route path="*" element={<Navigate replace to="/events" />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
