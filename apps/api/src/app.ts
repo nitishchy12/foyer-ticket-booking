@@ -80,7 +80,19 @@ export function createApp(
           ? "This email is already registered."
           : "This event code is already in use.",
       );
-    } else if (
+    } else if (err instanceof URIError && "status" in err && err.status === 400)
+      problem = new Problem(
+        400,
+        "VALIDATION_ERROR",
+        "The URL contains an invalid identifier.",
+      );
+    else if (["charset.unsupported", "encoding.unsupported"].includes(err.type))
+      problem = new Problem(
+        400,
+        "VALIDATION_ERROR",
+        "Use a supported encoding for the JSON request.",
+      );
+    else if (
       err.type === "entity.parse.failed" ||
       err.type === "entity.too.large"
     )
