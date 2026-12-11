@@ -112,3 +112,42 @@ test("administrator creation validates the code and other required fields before
     false,
   );
 });
+
+test('editing just the venue sends only the changed field and leaves concurrent catalog edits intact', async()=>{
+ const fetch=vi.fn().mockImplementation(async(_url:string,init:RequestInit)=> init.method==='PUT'?Response.json(event):Response.json({items:[event],total:1,page:1,pageSize:9}));const user=visit('/admin',fetch,true)
+ await user.click(await screen.findByRole('button',{name:'Edit'}))
+ const dialog=within(screen.getByRole('dialog'))
+ await user.clear(dialog.getByLabelText('Venue'));await user.type(dialog.getByLabelText('Venue'),'Hall B')
+ await user.click(dialog.getByRole('button',{name:'Save changes'}))
+ expect(await screen.findByText('Event updated.')).toBeVisible()
+ expect(JSON.parse(fetch.mock.calls.find(([,init])=>init.method==='PUT')![1].body)).toEqual({venue:'Hall B'})
+})
+
+test('an administrator can correct a rejected inventory increase and must confirm deletion', async()=>{
+ let blocked=true,deleted=false
+ const fetch=vi.fn().mockImplementation(async(url:string,init:RequestInit)=>{
+   if(url.endsWith('/add-seats'))return blocked?Response.json({error:{message:'Maximum capacity reached'}},{status:409}):Response.json(event)
+   if(init.method==='DELETE'){deleted=true;return new Response(null,{status:204})}
+   return Response.json({items:deleted?[]:[event],total:deleted?0:1,page:1,pageSize:9})
+ })
+ const user=visit('/admin',fetch,true)
+ await user.click(await screen.findByRole('button',{name:'Add seats'}))
+ let dialog=within(screen.getByRole('dialog'))
+ expect(dialog.getByRole('button',{name:'Add seats'})).toBeDisabled()
+ await user.type(dialog.getByLabelText('Seats to add'),'4')
+ await user.click(dialog.getByRole('button',{name:'Add seats'}))
+ expect(await dialog.findByRole('alert')).toHaveTextContent('Maximum capacity reached')
+ blocked=false
+ await user.clear(dialog.getByLabelText('Seats to add'));await user.type(dialog.getByLabelText('Seats to add'),'2')
+ await user.click(dialog.getByRole('button',{name:'Add seats'}))
+ expect(await screen.findByText('Seats added.')).toBeVisible()
+ expect(JSON.parse(fetch.mock.calls.filter(([url])=>url.endsWith('/add-seats'))[1][1].body)).toEqual({seats:2})
+ await user.click(screen.getByRole('button',{name:'Delete'}))
+ dialog=within(screen.getByRole('dialog'))
+ await user.click(dialog.getByRole('button',{name:'Cancel'}))
+ expect(deleted).toBe(false)
+ await user.click(screen.getByRole('button',{name:'Delete'}))
+ await user.click(within(screen.getByRole('dialog')).getByRole('button',{name:'Delete event'}))
+ expect(await screen.findByRole('heading',{name:'No upcoming events'})).toBeVisible()
+ expect(deleted).toBe(true)
+})

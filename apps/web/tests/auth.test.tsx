@@ -50,3 +50,17 @@ test("login reports the server error and lets the user try again", async () => {
   );
   expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
 });
+
+test('after sign-in, the requested page is restored and logout clears the session',async()=>{
+ const fetch=vi.fn().mockImplementation(async(path:string)=>path.endsWith('/login')?Response.json({token:'abc',user:{id:'u',name:'Eva',email:'eva@example.test',role:'USER'}}):Response.json([]));vi.stubGlobal('fetch',fetch)
+ visit('/bookings');const user=userEvent.setup()
+ await user.type(screen.getByLabelText('Email'),'eva@example.test')
+ await user.type(screen.getByLabelText('Password'),'example-login')
+ await user.click(screen.getByRole('button',{name:'Show password'}));expect(screen.getByLabelText('Password')).toHaveAttribute('type','text')
+ await user.click(screen.getByRole('button',{name:'Sign in'}))
+ expect(await screen.findByRole('heading',{name:'No bookings yet'})).toBeVisible()
+ expect(fetch.mock.calls.some(([path,init])=>path==='/api/bookings/me'&&init.headers.Authorization==='Bearer abc')).toBe(true)
+ await user.click(screen.getByRole('button',{name:'Sign out'}))
+ expect(await screen.findByRole('heading',{name:'Welcome back'})).toBeVisible()
+ expect(sessionStorage.getItem('foyer.session')).toBeNull()
+})
