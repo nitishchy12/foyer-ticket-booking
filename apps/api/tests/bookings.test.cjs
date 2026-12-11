@@ -110,3 +110,18 @@ test("failed booking insert rolls inventory deduction back", async () => {
     );
   }
 });
+test("large valid quantities retain every paisa at the upper price boundary", async () => {
+  const event = await makeEvent({
+    seatsAvailable: 999999999,
+    ticketPrice: "9999999999.99",
+  });
+  const response = await book(await makeUser(), event.id, {
+    tickets: 999999999,
+  }).expect(201);
+  expect(response.body.totalPrice).toBe("9999999989990000000.01");
+  expect(
+    (
+      await db.booking.findUniqueOrThrow({ where: { id: response.body.id } })
+    ).totalPrice.toFixed(2),
+  ).toBe("9999999989990000000.01");
+});
