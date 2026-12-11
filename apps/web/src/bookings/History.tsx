@@ -46,7 +46,7 @@ function Reservation({
         <dd>{money(booking.totalPrice)}</dd>
         {booking.cancelledAt && (
           <>
-            <dt>Cancelled</dt>
+            <dt>Cancelled at</dt>
             <dd>{when(booking.cancelledAt)}</dd>
           </>
         )}

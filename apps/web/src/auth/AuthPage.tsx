@@ -32,10 +32,10 @@ export function AuthPage({
     name: registering
       ? z.string().trim().min(1, "Enter your name.").max(100)
       : z.string().optional(),
-    email: z.string().trim().email("Enter a valid email address."),
+    email: z.string().trim().email("Enter a valid email address.").max(254),
     password: registering
-      ? z.string().min(8, "Use at least 8 characters.").max(128)
-      : z.string().min(1, "Enter your password."),
+      ? z.string().min(12, "Use at least 12 characters.").max(128)
+      : z.string().min(1, "Enter your password.").max(128),
   });
   const {
     register,

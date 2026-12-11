@@ -58,7 +58,7 @@ export function BookingDialog({
           <dl className="receipt">
             <dt>Booking reference</dt>
             <dd>{mutation.data.id}</dd>
-            <dt>Total paid</dt>
+            <dt>Booking total</dt>
             <dd>{money(mutation.data.totalPrice)}</dd>
           </dl>
           <Link className="primary link-btn" to="/bookings" onClick={onClose}>

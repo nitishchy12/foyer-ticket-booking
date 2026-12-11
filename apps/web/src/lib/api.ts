@@ -95,7 +95,7 @@ export const money = (value: string | number) =>
     currency: "INR",
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
-  }).format(Number(value));
+  }).format(String(value) as `${number}`);
 export function estimate(price: string, count: number) {
   const [rupees, paise = ""] = price.split(".");
   const minor =

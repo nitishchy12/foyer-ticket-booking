@@ -19,11 +19,11 @@ test("registration explains missing name, invalid email and short password befor
   visit("/register");
   const user = userEvent.setup();
   await user.type(screen.getByLabelText("Email"), "missing-domain");
-  await user.type(screen.getByLabelText("Password"), "short");
+  await user.type(screen.getByLabelText("Password"), "elevenchars");
   await user.click(screen.getByRole("button", { name: "Create account" }));
   expect(await screen.findByText("Enter your name.")).toBeVisible();
   expect(screen.getByText("Enter a valid email address.")).toBeVisible();
-  expect(screen.getByText(/at least 8 characters/i)).toBeVisible();
+  expect(screen.getByText(/at least 12 characters/i)).toBeVisible();
   expect(fetch).not.toHaveBeenCalled();
 });
 test("login reports the server error and lets the user try again", async () => {
