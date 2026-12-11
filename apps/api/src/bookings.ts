@@ -1,7 +1,10 @@
+import { Prisma } from "@prisma/client";
 import { Router } from "express";
 import { type Booking, type Event } from "@prisma/client";
 import { z } from "zod";
 import { type Context, lockEvent, Problem } from "./shared";
+// The product of NUMERIC(12,2) and a ten-digit quantity needs up to 22 significant digits.
+const PriceDecimal = Prisma.Decimal.clone({ precision: 32 });
 function snapshot({ id, eventCode, name, venue, category, startsAt }: Event) {
   return {
     id,
@@ -60,7 +63,9 @@ async function purchase(
         eventId,
         ticketCount: tickets,
         unitPrice: event.ticketPrice,
-        totalPrice: event.ticketPrice.times(tickets),
+        totalPrice: new PriceDecimal(event.ticketPrice)
+          .times(tickets)
+          .toFixed(2),
         bookedAt: now,
         eventSnapshot: snapshot(event),
       },
