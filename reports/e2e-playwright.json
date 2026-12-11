@@ -1,7 +1,7 @@
 {
   "config": {
     "argv": [
-      "/home/nitish/.nvm/versions/node/v24.18.0/bin/node",
+      "node",
       "./e2e/node_modules/@playwright/test/cli.js",
       "test"
     ],
@@ -123,12 +123,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8107,
+                  "duration": 6917,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T06:42:23.406Z",
+                  "startTime": "2026-12-11T06:46:12.912Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -157,12 +157,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6313,
+                  "duration": 4553,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T06:42:32.375Z",
+                  "startTime": "2026-12-11T06:46:20.783Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -191,12 +191,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2436,
+                  "duration": 2494,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T06:42:38.698Z",
+                  "startTime": "2026-12-11T06:46:25.342Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -225,12 +225,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2717,
+                  "duration": 3979,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T06:42:41.144Z",
+                  "startTime": "2026-12-11T06:46:27.842Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -259,12 +259,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4365,
+                  "duration": 7619,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T06:42:43.874Z",
+                  "startTime": "2026-12-11T06:46:31.836Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -282,8 +282,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-11T06:42:18.759Z",
-    "duration": 29768.934999999998,
+    "startTime": "2026-12-11T06:46:08.284Z",
+    "duration": 31387.967999999997,
     "expected": 5,
     "skipped": 0,
     "unexpected": 0,
