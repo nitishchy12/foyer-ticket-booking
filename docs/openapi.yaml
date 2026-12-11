@@ -1,0 +1,1190 @@
+openapi: 3.0.3
+info:
+  title: Foyer Ticket API
+  version: 1.0.0
+  description: All prices are in INR and all timestamps identify instants. Send JSON for requests with bodies. Successful
+    responses return resources directly.
+servers:
+- url: /
+security:
+- bearerAuth: []
+tags:
+- name: Authentication
+- name: Events
+- name: Bookings
+- name: Operations
+paths:
+  /api/auth/register:
+    post:
+      summary: Register an ordinary account
+      tags:
+      - Authentication
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+            example:
+              name: Reviewer
+              email: reviewer@example.test
+              password: <your chosen password>
+      description: Email is trimmed and lowercased. Registration and login share a limit of 50 requests per client
+        IP per 15 minutes. Unknown request fields are rejected.
+      responses:
+        '201':
+          description: Authenticated session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              example:
+                user:
+                  id: 63d30a08-a0ea-4760-ba72-19478d7725be
+                  name: Reviewer
+                  email: reviewer@example.test
+                  role: USER
+                token: <access token returned by server>
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+        '409':
+          description: This email is already registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: DUPLICATE_EMAIL
+                  message: This email is already registered.
+  /api/auth/login:
+    post:
+      summary: Sign in with email and password
+      tags:
+      - Authentication
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            example:
+              email: reviewer@example.test
+              password: <your chosen password>
+      description: Email is trimmed and lowercased. Registration and login share a limit of 50 requests per client
+        IP per 15 minutes. Unknown request fields are rejected.
+      responses:
+        '200':
+          description: Authenticated session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              example:
+                user:
+                  id: 63d30a08-a0ea-4760-ba72-19478d7725be
+                  name: Reviewer
+                  email: reviewer@example.test
+                  role: USER
+                token: <access token returned by server>
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+        '401':
+          description: Invalid email or password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: INVALID_CREDENTIALS
+                  message: Invalid email or password.
+  /health:
+    get:
+      summary: Check process health
+      tags:
+      - Operations
+      security: []
+      responses:
+        '200':
+          description: Service status.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+              example:
+                status: ok
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+  /ready:
+    get:
+      summary: Check database readiness
+      tags:
+      - Operations
+      security: []
+      responses:
+        '200':
+          description: Service status.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+              example:
+                status: ready
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+  /api/events:
+    get:
+      summary: List upcoming events
+      tags:
+      - Events
+      parameters:
+      - name: page
+        in: query
+        description: One-based page number.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          default: 1
+      - name: pageSize
+        in: query
+        description: Number of events per page.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 12
+      - name: name
+        in: query
+        description: Case-insensitive literal substring.
+        schema:
+          type: string
+      - name: venue
+        in: query
+        description: Case-insensitive literal substring.
+        schema:
+          type: string
+      - name: category
+        in: query
+        description: Case-insensitive category name.
+        schema:
+          type: string
+      - name: startDate
+        in: query
+        description: Inclusive ISO date (whole UTC day) or ISO instant with offset.
+        schema:
+          type: string
+      - name: endDate
+        in: query
+        description: Inclusive ISO date (whole UTC day) or ISO instant with offset.
+        schema:
+          type: string
+      - name: minPrice
+        in: query
+        description: Inclusive decimal INR bound; maximum two fractional digits.
+        schema:
+          type: string
+      - name: maxPrice
+        in: query
+        description: Inclusive decimal INR bound; maximum two fractional digits.
+        schema:
+          type: string
+      description: Excludes started or archived events. Sold-out events remain visible. Ordered by startsAt then
+        id. Independent filters combine with AND. Inverted ranges fail validation.
+      responses:
+        '200':
+          description: Ordered catalog page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+              example:
+                items:
+                - eventCode: LATE-SHOW
+                  name: Midnight Matinee
+                  venue: Studio One
+                  category: Theatre
+                  startsAt: '2030-06-12T15:30:00.000Z'
+                  seatsAvailable: 36
+                  ticketPrice: '450.50'
+                  id: f3caa390-90be-431a-8ea4-cc6e952f762b
+                  totalSeats: 36
+                  createdAt: '2030-04-01T15:30:00.000Z'
+                  updatedAt: '2030-04-01T15:30:00.000Z'
+                  deletedAt: null
+                total: 1
+                page: 1
+                pageSize: 12
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+    post:
+      summary: Create an event (administrator)
+      tags:
+      - Events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCreate'
+            example:
+              eventCode: LATE-SHOW
+              name: Midnight Matinee
+              venue: Studio One
+              category: Theatre
+              startsAt: '2030-06-12T15:30:00.000Z'
+              seatsAvailable: 36
+              ticketPrice: '450.50'
+      description: Only administrators may create events. Codes normalize to uppercase and remain reserved after
+        deletion. Start time must lie in the future.
+      responses:
+        '201':
+          description: Created event.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+              example:
+                eventCode: LATE-SHOW
+                name: Midnight Matinee
+                venue: Studio One
+                category: Theatre
+                startsAt: '2030-06-12T15:30:00.000Z'
+                seatsAvailable: 36
+                ticketPrice: '450.50'
+                id: f3caa390-90be-431a-8ea4-cc6e952f762b
+                totalSeats: 36
+                createdAt: '2030-04-01T15:30:00.000Z'
+                updatedAt: '2030-04-01T15:30:00.000Z'
+                deletedAt: null
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+        '409':
+          description: This event code is already in use.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: DUPLICATE_EVENT_CODE
+                  message: This event code is already in use.
+  /api/events/search:
+    get:
+      summary: Find upcoming events
+      tags:
+      - Events
+      parameters:
+      - name: page
+        in: query
+        description: One-based page number.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          default: 1
+      - name: pageSize
+        in: query
+        description: Number of events per page.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 12
+      - name: name
+        in: query
+        description: Case-insensitive literal substring.
+        schema:
+          type: string
+      - name: venue
+        in: query
+        description: Case-insensitive literal substring.
+        schema:
+          type: string
+      - name: category
+        in: query
+        description: Case-insensitive category name.
+        schema:
+          type: string
+      - name: startDate
+        in: query
+        description: Inclusive ISO date (whole UTC day) or ISO instant with offset.
+        schema:
+          type: string
+      - name: endDate
+        in: query
+        description: Inclusive ISO date (whole UTC day) or ISO instant with offset.
+        schema:
+          type: string
+      - name: minPrice
+        in: query
+        description: Inclusive decimal INR bound; maximum two fractional digits.
+        schema:
+          type: string
+      - name: maxPrice
+        in: query
+        description: Inclusive decimal INR bound; maximum two fractional digits.
+        schema:
+          type: string
+      description: Excludes started or archived events. Sold-out events remain visible. Ordered by startsAt then
+        id. Independent filters combine with AND. Inverted ranges fail validation.
+      responses:
+        '200':
+          description: Ordered catalog page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+              example:
+                items:
+                - eventCode: LATE-SHOW
+                  name: Midnight Matinee
+                  venue: Studio One
+                  category: Theatre
+                  startsAt: '2030-06-12T15:30:00.000Z'
+                  seatsAvailable: 36
+                  ticketPrice: '450.50'
+                  id: f3caa390-90be-431a-8ea4-cc6e952f762b
+                  totalSeats: 36
+                  createdAt: '2030-04-01T15:30:00.000Z'
+                  updatedAt: '2030-04-01T15:30:00.000Z'
+                  deletedAt: null
+                total: 1
+                page: 1
+                pageSize: 12
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+  /api/events/{id}:
+    put:
+      summary: Update event details (administrator)
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Event UUID.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventUpdate'
+            example:
+              ticketPrice: '500.00'
+      description: Supply one or more editable fields. Inventory changes use the add-seats endpoint. Completed purchases
+        retain their historical price and event details.
+      responses:
+        '200':
+          description: Updated event.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+              example:
+                eventCode: LATE-SHOW
+                name: Midnight Matinee
+                venue: Studio One
+                category: Theatre
+                startsAt: '2030-06-12T15:30:00.000Z'
+                seatsAvailable: 36
+                ticketPrice: '500.00'
+                id: f3caa390-90be-431a-8ea4-cc6e952f762b
+                totalSeats: 36
+                createdAt: '2030-04-01T15:30:00.000Z'
+                updatedAt: '2030-04-01T15:30:00.000Z'
+                deletedAt: null
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EventNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+        '409':
+          description: This event code is already in use.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: DUPLICATE_EVENT_CODE
+                  message: This event code is already in use.
+    delete:
+      summary: Archive an event (administrator)
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Event UUID.
+        schema:
+          type: string
+          format: uuid
+      description: Soft deletion removes the event from discovery and prevents further purchases. Owners retain
+        booking history and may cancel before the current scheduled start.
+      responses:
+        '204':
+          description: Archived. No response body.
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EventNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+  /api/events/{id}/add-seats:
+    post:
+      summary: Increase available inventory (administrator)
+      tags:
+      - Events
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Event UUID.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Seats'
+            example:
+              seats: 10
+      description: Positive whole tickets only. Total capacity may not exceed one billion.
+      responses:
+        '200':
+          description: Updated inventory.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+              example:
+                eventCode: LATE-SHOW
+                name: Midnight Matinee
+                venue: Studio One
+                category: Theatre
+                startsAt: '2030-06-12T15:30:00.000Z'
+                seatsAvailable: 46
+                ticketPrice: '450.50'
+                id: f3caa390-90be-431a-8ea4-cc6e952f762b
+                totalSeats: 46
+                createdAt: '2030-04-01T15:30:00.000Z'
+                updatedAt: '2030-04-01T15:30:00.000Z'
+                deletedAt: null
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EventNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+        '409':
+          description: Total capacity would exceed the supported limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: CAPACITY_LIMIT_EXCEEDED
+                  message: Total capacity would exceed the supported limit.
+  /api/events/{id}/book:
+    post:
+      summary: Book tickets
+      tags:
+      - Bookings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tickets'
+            example:
+              tickets: 2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Event UUID.
+        schema:
+          type: string
+          format: uuid
+      description: The API calculates the price from the locked event row. Reservation and inventory deduction commit
+        together.
+      responses:
+        '201':
+          description: Confirmed purchase.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example:
+                id: d7d4124a-a5ac-4e65-a4bd-33d13c8cc938
+                userId: 63d30a08-a0ea-4760-ba72-19478d7725be
+                eventId: f3caa390-90be-431a-8ea4-cc6e952f762b
+                event:
+                  id: f3caa390-90be-431a-8ea4-cc6e952f762b
+                  eventCode: LATE-SHOW
+                  name: Midnight Matinee
+                  venue: Studio One
+                  category: Theatre
+                  startsAt: '2030-06-12T15:30:00.000Z'
+                eventStartsAt: '2030-06-12T15:30:00.000Z'
+                ticketCount: 2
+                unitPrice: '450.50'
+                totalPrice: '901.00'
+                bookedAt: '2030-04-01T15:30:00.000Z'
+                status: CONFIRMED
+                cancelledAt: null
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/EventNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+        '409':
+          description: INSUFFICIENT_SEATS or EVENT_ALREADY_STARTED.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: INSUFFICIENT_SEATS
+                  message: Insufficient tickets available.
+  /api/bookings/me:
+    get:
+      summary: List my bookings
+      tags:
+      - Bookings
+      description: Includes purchase-time event information and money amounts. eventStartsAt is the current scheduled
+        time used to determine cancellation eligibility.
+      responses:
+        '200':
+          description: Own confirmed and cancelled purchases.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+              example:
+              - id: d7d4124a-a5ac-4e65-a4bd-33d13c8cc938
+                userId: 63d30a08-a0ea-4760-ba72-19478d7725be
+                eventId: f3caa390-90be-431a-8ea4-cc6e952f762b
+                event:
+                  id: f3caa390-90be-431a-8ea4-cc6e952f762b
+                  eventCode: LATE-SHOW
+                  name: Midnight Matinee
+                  venue: Studio One
+                  category: Theatre
+                  startsAt: '2030-06-12T15:30:00.000Z'
+                eventStartsAt: '2030-06-12T15:30:00.000Z'
+                ticketCount: 2
+                unitPrice: '450.50'
+                totalPrice: '901.00'
+                bookedAt: '2030-04-01T15:30:00.000Z'
+                status: CONFIRMED
+                cancelledAt: null
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+  /api/bookings/{id}/cancel:
+    post:
+      summary: Cancel my confirmed booking
+      tags:
+      - Bookings
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Booking UUID.
+        schema:
+          type: string
+          format: uuid
+      description: Only the owner may cancel. Cancellation strictly precedes the current event start, and inventory
+        is restored exactly once.
+      responses:
+        '200':
+          description: Cancelled purchase.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example:
+                id: d7d4124a-a5ac-4e65-a4bd-33d13c8cc938
+                userId: 63d30a08-a0ea-4760-ba72-19478d7725be
+                eventId: f3caa390-90be-431a-8ea4-cc6e952f762b
+                event:
+                  id: f3caa390-90be-431a-8ea4-cc6e952f762b
+                  eventCode: LATE-SHOW
+                  name: Midnight Matinee
+                  venue: Studio One
+                  category: Theatre
+                  startsAt: '2030-06-12T15:30:00.000Z'
+                eventStartsAt: '2030-06-12T15:30:00.000Z'
+                ticketCount: 2
+                unitPrice: '450.50'
+                totalPrice: '901.00'
+                bookedAt: '2030-04-01T15:30:00.000Z'
+                status: CANCELLED
+                cancelledAt: '2030-04-02T10:22:00.000Z'
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/TemporaryFailure'
+        '404':
+          description: Booking not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: BOOKING_NOT_FOUND
+                  message: Booking not found.
+        '409':
+          description: BOOKING_ALREADY_CANCELLED or EVENT_ALREADY_STARTED.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: BOOKING_ALREADY_CANCELLED
+                  message: This booking has already been cancelled.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    User:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - role
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - USER
+          - ADMIN
+    Session:
+      type: object
+      required:
+      - user
+      - token
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          description: Signed bearer access token.
+    Registration:
+      type: object
+      required:
+      - name
+      - email
+      - password
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+    Login:
+      type: object
+      required:
+      - email
+      - password
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+    EventCreate:
+      type: object
+      required:
+      - eventCode
+      - name
+      - venue
+      - category
+      - startsAt
+      - ticketPrice
+      - seatsAvailable
+      additionalProperties: false
+      properties:
+        eventCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 160
+        category:
+          type: string
+          enum:
+          - Concert
+          - Conference
+          - Sports
+          - Theatre
+          - Other
+        startsAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+        ticketPrice:
+          oneOf:
+          - type: string
+            pattern: ^\d{1,10}(\.\d{1,2})?$
+          - type: number
+            minimum: 0
+            maximum: 9999999999.99
+            multipleOf: 0.01
+        seatsAvailable:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+    EventUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        eventCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 160
+        category:
+          type: string
+          enum:
+          - Concert
+          - Conference
+          - Sports
+          - Theatre
+          - Other
+        startsAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+        ticketPrice:
+          oneOf:
+          - type: string
+            pattern: ^\d{1,10}(\.\d{1,2})?$
+          - type: number
+            minimum: 0
+            maximum: 9999999999.99
+            multipleOf: 0.01
+      minProperties: 1
+    Event:
+      type: object
+      required:
+      - id
+      - eventCode
+      - name
+      - venue
+      - category
+      - startsAt
+      - ticketPrice
+      - seatsAvailable
+      - totalSeats
+      - createdAt
+      - updatedAt
+      - deletedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        eventCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 160
+        category:
+          type: string
+          enum:
+          - Concert
+          - Conference
+          - Sports
+          - Theatre
+          - Other
+        startsAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+        ticketPrice:
+          type: string
+          pattern: ^[0-9]+\.[0-9]{2}$
+          description: INR, exact decimal amount.
+        seatsAvailable:
+          type: integer
+          minimum: 0
+        totalSeats:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+        updatedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+        deletedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+          nullable: true
+    Page:
+      type: object
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+    Booking:
+      type: object
+      required:
+      - id
+      - userId
+      - eventId
+      - ticketCount
+      - unitPrice
+      - totalPrice
+      - event
+      - eventStartsAt
+      - bookedAt
+      - cancelledAt
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        ticketCount:
+          type: integer
+          minimum: 1
+        unitPrice:
+          type: string
+          pattern: ^[0-9]+\.[0-9]{2}$
+          description: INR, exact decimal amount.
+        totalPrice:
+          type: string
+          pattern: ^[0-9]+\.[0-9]{2}$
+          description: INR, exact decimal amount.
+        event:
+          type: object
+          required:
+          - id
+          - eventCode
+          - name
+          - venue
+          - category
+          - startsAt
+          properties:
+            id:
+              type: string
+              format: uuid
+            eventCode:
+              type: string
+              minLength: 1
+              maxLength: 40
+              pattern: ^[A-Za-z0-9_-]+$
+            name:
+              type: string
+              minLength: 1
+              maxLength: 160
+            venue:
+              type: string
+              minLength: 1
+              maxLength: 160
+            category:
+              type: string
+              enum:
+              - Concert
+              - Conference
+              - Sports
+              - Theatre
+              - Other
+            startsAt:
+              type: string
+              format: date-time
+              description: ISO 8601 instant with an explicit offset.
+        eventStartsAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+        bookedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+        cancelledAt:
+          type: string
+          format: date-time
+          description: ISO 8601 instant with an explicit offset.
+          nullable: true
+        status:
+          type: string
+          enum:
+          - CONFIRMED
+          - CANCELLED
+    Seats:
+      type: object
+      required:
+      - seats
+      additionalProperties: false
+      properties:
+        seats:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+    Tickets:
+      type: object
+      required:
+      - tickets
+      additionalProperties: false
+      properties:
+        tickets:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+  responses:
+    InvalidInput:
+      description: One or more request fields are invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: One or more request fields are invalid.
+    AuthenticationRequired:
+      description: A missing or invalid token returns AUTHENTICATION_REQUIRED. An expired token returns SESSION_EXPIRED.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: AUTHENTICATION_REQUIRED
+              message: A missing or invalid token returns AUTHENTICATION_REQUIRED. An expired token returns SESSION_EXPIRED.
+    Forbidden:
+      description: This action requires additional authorization.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: FORBIDDEN
+              message: This action requires additional authorization.
+    EventNotFound:
+      description: Event not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: EVENT_NOT_FOUND
+              message: Event not found.
+    RateLimited:
+      description: Too many authentication attempts.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: RATE_LIMITED
+              message: Too many authentication attempts.
+    InternalError:
+      description: The request could not be completed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: INTERNAL_ERROR
+              message: The request could not be completed.
+    TemporaryFailure:
+      description: The service is temporarily unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: SERVICE_UNAVAILABLE
+              message: The service is temporarily unavailable.
