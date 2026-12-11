@@ -1,0 +1,3 @@
+# Original conversation records
+
+assessment.txt is the supplied original attachment. It does not contain the subsequent conversation. The Codex application must export the full user-visible conversation after the final reply. Include the complete original exports for the primary session and the catalog, web and verification workstreams, or the original combined export if it includes those workstreams. Audit exports for credentials, personal data and local paths before public submission. Do not submit internal runtime logs as a substitute for a conversation export. No candidate review or export has been observed.

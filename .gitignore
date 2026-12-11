@@ -8,3 +8,4 @@ coverage/
 *.bundle
 test-results/
 playwright-report/
+*.tsbuildinfo
