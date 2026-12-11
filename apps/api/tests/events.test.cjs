@@ -350,3 +350,38 @@ describe("administer existing events", () => {
     ).toBe(event.name);
   });
 });
+
+describe("archive an event", () => {
+  const del = (id, auth = adminAuth) =>
+    request(app)
+      .delete(catalog + "/" + id)
+      .set("Authorization", auth);
+  test("ordinary users cannot archive events", async () => {
+    const event = await makeEvent();
+    expect((await del(event.id, customerAuth)).status).toBe(403);
+    expect(
+      (await db.event.findUniqueOrThrow({ where: { id: event.id } })).deletedAt,
+    ).toBeNull();
+  });
+  test("archiving hides the event, preserves it and rejects later edits", async () => {
+    const tag = code();
+    const row = await makeEvent({ name: tag });
+    expect((await del(row.id)).status).toBe(204);
+    const hidden = await request(app)
+      .get(catalog + "/search")
+      .set("Authorization", customerAuth)
+      .query({ name: tag });
+    expect(hidden.body.items).toEqual([]);
+    expect(
+      (await db.event.findUniqueOrThrow({ where: { id: row.id } })).deletedAt,
+    ).toEqual(new Date(NOW));
+    const update = await request(app)
+      .put(catalog + "/" + row.id)
+      .set("Authorization", adminAuth)
+      .send({ name: "Changed" });
+    expect(update.status).toBe(404);
+    expect(update.body.error.code).toBe("EVENT_NOT_FOUND");
+    expect((await del(row.id)).status).toBe(404);
+    expect((await del(randomUUID())).body.error.code).toBe("EVENT_NOT_FOUND");
+  });
+});
