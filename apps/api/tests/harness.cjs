@@ -1,3 +1,4 @@
+require("dotenv").config({ path: "../../.env.test", quiet: true });
 const { randomBytes, randomUUID } = require("node:crypto");
 const { settings, database } = require("../dist/config");
 const { createApp } = require("../dist/app");
