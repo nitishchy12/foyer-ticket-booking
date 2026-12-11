@@ -15,13 +15,18 @@ export function settings() {
     .parse(process.env);
 }
 export function database(connectionString: string) {
+  const url = new URL(connectionString);
+  const schema = z
+    .string()
+    .regex(/^[a-z_][a-z0-9_]{0,62}$/)
+    .parse(url.searchParams.get("schema") ?? "public");
+  // Prisma-generated queries qualify tables, while raw locking queries use search_path.
+  const options = url.searchParams.get("options") ?? "";
+  url.searchParams.set(
+    "options",
+    (options + " -csearch_path=" + schema).trim(),
+  );
   return new PrismaClient({
-    adapter: new PrismaPg(
-      { connectionString },
-      {
-        schema:
-          new URL(connectionString).searchParams.get("schema") ?? "public",
-      },
-    ),
+    adapter: new PrismaPg({ connectionString: url.href }, { schema }),
   });
 }

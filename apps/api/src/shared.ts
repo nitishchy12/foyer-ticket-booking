@@ -18,8 +18,10 @@ export const admin: RequestHandler = (_req, res, next) => {
 };
 export async function lockEvent(tx: Prisma.TransactionClient, id: string) {
   z.uuid().parse(id);
-  await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${id}::uuid FOR UPDATE`;
-  const event = await tx.event.findUnique({ where: { id } });
-  if (!event) throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
-  return event;
+  const locked = await tx.$queryRaw<
+    { id: string }[]
+  >`SELECT id FROM "Event" WHERE id = ${id}::uuid FOR UPDATE`;
+  if (!locked.length)
+    throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
+  return tx.event.findUniqueOrThrow({ where: { id } });
 }
