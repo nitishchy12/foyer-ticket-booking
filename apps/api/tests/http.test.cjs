@@ -1,0 +1,73 @@
+const { createApp } = require("../dist/app");
+const { app, request, ctx } = require("./harness.cjs");
+const { settings } = require("../dist/config");
+test("health and readiness expose a request ID and check the real database", async () => {
+  const health = await request(app).get("/health").expect(200);
+  expect(health.body).toEqual({ status: "ok" });
+  expect(health.headers["x-request-id"]).toMatch(/^[a-f0-9-]{36}$/);
+  expect(health.headers["x-content-type-options"]).toBe("nosniff");
+  const ready = await request(app).get("/ready").expect(200);
+  expect(ready.body.status).toBe("ready");
+});
+test("connectivity errors use a retryable public response", async () => {
+  const disconnected = createApp({
+    ...ctx,
+    db: {
+      $queryRaw: async () => {
+        throw Object.assign(Error("sensitive detail"), {
+          code: "ECONNREFUSED",
+        });
+      },
+    },
+  });
+  const response = await request(disconnected).get("/ready").expect(503);
+  expect(response.body.error).toEqual({
+    code: "SERVICE_UNAVAILABLE",
+    message: "Service temporarily unavailable. Try again.",
+  });
+});
+test("oversized bodies and malformed JSON return validation errors", async () => {
+  for (const content of ["{", '"' + "a".repeat(17000) + '"']) {
+    const res = await request(app)
+      .post("/api/auth/login")
+      .type("json")
+      .send(content)
+      .expect(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+  }
+});
+test("limits are per client through the explicitly configured ingress", async () => {
+  const proxied = createApp(ctx, "http://localhost:5173", 1);
+  for (let i = 0; i < 50; i++)
+    await request(proxied)
+      .post("/api/auth/login")
+      .set("X-Forwarded-For", "192.0.2.1")
+      .send({})
+      .expect(400);
+  const limited = await request(proxied)
+    .post("/api/auth/login")
+    .set("X-Forwarded-For", "192.0.2.1")
+    .send({})
+    .expect(429);
+  expect(limited.body.error.code).toBe("RATE_LIMITED");
+  await request(proxied)
+    .post("/api/auth/login")
+    .set("X-Forwarded-For", "192.0.2.2")
+    .send({})
+    .expect(400);
+  expect(app.get("trust proxy")).toBe(false);
+});
+test("proxy setting defaults to direct connection and accepts exactly one hop", () => {
+  const old = process.env.TRUST_PROXY_HOPS;
+  try {
+    delete process.env.TRUST_PROXY_HOPS;
+    expect(settings().TRUST_PROXY_HOPS).toBe(0);
+    process.env.TRUST_PROXY_HOPS = "1";
+    expect(settings().TRUST_PROXY_HOPS).toBe(1);
+    process.env.TRUST_PROXY_HOPS = "2";
+    expect(() => settings()).toThrow();
+  } finally {
+    if (old === undefined) delete process.env.TRUST_PROXY_HOPS;
+    else process.env.TRUST_PROXY_HOPS = old;
+  }
+});
