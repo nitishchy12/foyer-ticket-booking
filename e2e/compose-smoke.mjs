@@ -121,6 +121,36 @@ try {
     fresh.items.find((item) => item.id === show.id)?.seatsAvailable,
     show.seatsAvailable,
   );
+  if (process.argv.includes("--browser")) {
+    const { chromium, expect } = await import("@playwright/test");
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(restarted + "/docs/");
+      await expect(
+        page.getByRole("heading", { name: /Foyer Ticket API/ }),
+      ).toBeVisible();
+      await expect(
+        page.locator('.opblock-summary-path[data-path="/api/events/search"]'),
+      ).toBeVisible();
+      await page.goto(restarted + "/bookings");
+      await page.getByLabel("Email", { exact: true }).fill(user.email);
+      await page.getByLabel("Password", { exact: true }).fill(user.password);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await expect(
+        page.getByRole("heading", { name: "My bookings" }),
+      ).toBeVisible();
+      await expect(page.getByText(booked.id, { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Cancel booking" }),
+      ).toBeDisabled();
+    } finally {
+      await browser.close();
+    }
+    console.log(
+      "Chromium rendered the interactive Swagger operation list and the production SPA receipt after sign-in.",
+    );
+  }
   console.log(
     "Production assets, OpenAPI, Swagger, readiness, private admin provisioning, demo data, registration and booking verified. User and booking IDs persisted across compose down/up; cancellation restored the original inventory.",
   );

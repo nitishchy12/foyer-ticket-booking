@@ -63,7 +63,7 @@ jobs:
           npx --no-install playwright install --with-deps chromium
           npm test
       - name: Verify production containers and data after restart
-        run: node e2e/compose-smoke.mjs
+        run: node e2e/compose-smoke.mjs --browser
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4

@@ -42,8 +42,10 @@ function run(command, args, cwd) {
   return result.status ?? 1;
 }
 await database.connect();
+let created = false;
 try {
   await database.query(`CREATE SCHEMA "${schema}"`);
+  created = true;
   const migrated = run("npm", ["run", "migrate"], api);
   const seeded = migrated || run("npm", ["run", "seed"], api);
   process.exitCode =
@@ -58,6 +60,9 @@ try {
       dir,
     );
 } finally {
-  await database.query(`DROP SCHEMA "${schema}" CASCADE`);
-  await database.end();
+  try {
+    if (created) await database.query(`DROP SCHEMA "${schema}" CASCADE`);
+  } finally {
+    await database.end();
+  }
 }
