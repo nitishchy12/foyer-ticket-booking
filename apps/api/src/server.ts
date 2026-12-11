@@ -21,6 +21,7 @@ server.use(
   createApp(
     { db, now: () => new Date(), jwtSecret: env.JWT_SECRET },
     env.WEB_ORIGIN,
+    env.TRUST_PROXY_HOPS,
   ),
 );
 const listener = server.listen(env.PORT);

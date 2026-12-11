@@ -12,8 +12,13 @@ import { type Context, Problem } from "./shared";
 const log = pino({
   level: process.env.NODE_ENV === "test" ? "silent" : "info",
 });
-export function createApp(ctx: Context, origin = "http://localhost:5173") {
+export function createApp(
+  ctx: Context,
+  origin = "http://localhost:5173",
+  trustedHops = 0,
+) {
   const app = express();
+  if (trustedHops === 1) app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     const id = randomUUID(),
