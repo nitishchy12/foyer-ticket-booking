@@ -57,6 +57,13 @@ function requireFuture(startsAt: Date, now: Date) {
   }
 }
 
+async function lockVisibleEvent(tx: Prisma.TransactionClient, id: string) {
+  const row = await lockEvent(tx, id);
+  if (row.deletedAt)
+    throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
+  return row;
+}
+
 function presentEvent(event: Event) {
   return { ...event, ticketPrice: event.ticketPrice.toFixed(2) };
 }
@@ -168,9 +175,7 @@ export function eventsRouter(ctx: Context) {
   router.put("/:id", admin, async (req, res) => {
     const data = updateBody.parse(req.body);
     const event = await ctx.db.$transaction(async (tx) => {
-      const row = await lockEvent(tx, req.params.id);
-      if (row.deletedAt)
-        throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
+      const row = await lockVisibleEvent(tx, req.params.id);
       if (data.startsAt) requireFuture(data.startsAt, ctx.now());
       return tx.event.update({ where: { id: row.id }, data });
     });
@@ -178,9 +183,7 @@ export function eventsRouter(ctx: Context) {
   });
   router.delete("/:id", admin, async (req, res) => {
     await ctx.db.$transaction(async (tx) => {
-      const row = await lockEvent(tx, req.params.id);
-      if (row.deletedAt)
-        throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
+      const row = await lockVisibleEvent(tx, req.params.id);
       await tx.event.update({
         where: { id: row.id },
         data: { deletedAt: ctx.now() },
@@ -193,9 +196,7 @@ export function eventsRouter(ctx: Context) {
       .strictObject({ seats: z.number().int().positive().max(capacityLimit) })
       .parse(req.body);
     const event = await ctx.db.$transaction(async (tx) => {
-      const row = await lockEvent(tx, req.params.id);
-      if (row.deletedAt)
-        throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
+      const row = await lockVisibleEvent(tx, req.params.id);
       if (row.totalSeats + seats > capacityLimit)
         throw new Problem(
           409,
