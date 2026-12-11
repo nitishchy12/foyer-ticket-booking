@@ -71,3 +71,21 @@ test("proxy setting defaults to direct connection and accepts exactly one hop", 
     else process.env.TRUST_PROXY_HOPS = old;
   }
 });
+test("production entrypoint serves OpenAPI and closes the listening socket and pool", async () => {
+  const { startServer } = require("../dist/server");
+  const live = startServer({ ...settings(), PORT: 0 });
+  try {
+    await request(live.listener)
+      .get("/docs/")
+      .expect(200)
+      .expect(/Swagger UI/);
+    await request(live.listener)
+      .get("/openapi.yaml")
+      .expect(200)
+      .expect(/\/api\/events/);
+    await request(live.listener).get("/ready").expect(200);
+  } finally {
+    await Promise.all([live.close(), live.close()]);
+  }
+  expect(live.listener.listening).toBe(false);
+});

@@ -1,13 +1,10 @@
 import { database, settings } from "./config";
 import { emailSchema, passwordSchema, nameSchema, hashPassword } from "./auth";
-const env = settings();
-const db = database(env.DATABASE_URL);
-async function provision() {
-  const email = emailSchema.parse(process.env.ADMIN_EMAIL);
-  const name = nameSchema.parse(
-    process.env.ADMIN_NAME ?? "Event administrator",
-  );
-  const password = passwordSchema.parse(process.env.ADMIN_PASSWORD);
+import type { PrismaClient } from "@prisma/client";
+async function provision(db: PrismaClient, inputs: NodeJS.ProcessEnv) {
+  const email = emailSchema.parse(inputs.ADMIN_EMAIL);
+  const name = nameSchema.parse(inputs.ADMIN_NAME ?? "Event administrator");
+  const password = passwordSchema.parse(inputs.ADMIN_PASSWORD);
   const user = await db.user.upsert({
     where: { email },
     update: {},
@@ -21,7 +18,7 @@ async function provision() {
   if (user.role !== "ADMIN")
     throw Error("Email belongs to an ordinary account.");
 }
-async function demo() {
+async function demo(db: PrismaClient) {
   const listings = [
     ["NIGHT", "Midnight Sessions", "The Courtyard", "Concert", "850.00", 48],
     [
@@ -68,17 +65,23 @@ async function demo() {
     });
   }
 }
-const command = process.argv.slice(2);
-async function main() {
-  if (command.length === 0) return provision();
-  if (command.length === 1 && command[0] === "--demo") return demo();
+export async function seed(
+  db: PrismaClient,
+  command: string[],
+  inputs: NodeJS.ProcessEnv,
+) {
+  if (command.length === 0) return provision(db, inputs);
+  if (command.length === 1 && command[0] === "--demo") return demo(db);
   throw Error("Unknown seed command.");
 }
-main()
-  .catch(() => {
-    console.error(
-      "Provisioning failed. Check the database, seed arguments and administrator inputs. An ordinary account cannot be promoted.",
-    );
-    process.exitCode = 1;
-  })
-  .finally(() => db.$disconnect());
+if (require.main === module) {
+  const db = database(settings().DATABASE_URL);
+  seed(db, process.argv.slice(2), process.env)
+    .catch(() => {
+      console.error(
+        "Provisioning failed. Check the database, seed arguments and administrator inputs. An ordinary account cannot be promoted.",
+      );
+      process.exitCode = 1;
+    })
+    .finally(() => db.$disconnect());
+}

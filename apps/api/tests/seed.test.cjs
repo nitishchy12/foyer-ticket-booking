@@ -39,3 +39,26 @@ test("demo seed populates the real catalog without resetting existing stock", as
       .seatsAvailable,
   ).toBe(0);
 });
+test("existing admin credentials and demo stock survive repeated seed invocations", async () => {
+  const { seed } = require("../dist/seed");
+  const admin = await makeUser("ADMIN");
+  const inputs = {
+    ADMIN_EMAIL: admin.email,
+    ADMIN_PASSWORD: randomBytes(24).toString("hex"),
+  };
+  await seed(db, [], inputs);
+  expect(
+    (await db.user.findUniqueOrThrow({ where: { id: admin.id } })).passwordHash,
+  ).toBe(admin.passwordHash);
+  const buyer = await makeUser();
+  await expect(
+    seed(db, [], { ...inputs, ADMIN_EMAIL: buyer.email }),
+  ).rejects.toThrow("ordinary account");
+  await seed(db, ["--demo"], {});
+  const count = await db.event.count();
+  await seed(db, ["--demo"], {});
+  expect(await db.event.count()).toBe(count);
+  await expect(seed(db, ["--unknown"], {})).rejects.toThrow(
+    "Unknown seed command",
+  );
+});
