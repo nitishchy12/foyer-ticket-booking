@@ -59,7 +59,7 @@ export function EventForm({
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, dirtyFields, isDirty },
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -75,15 +75,22 @@ export function EventForm({
   const save = useMutation({
     mutationFn: async (values: z.infer<typeof schema>) => {
       const { seatsAvailable, ...details } = values;
+      const payload = {
+        ...details,
+        startsAt: new Date(details.startsAt).toISOString(),
+      };
+      const body = event
+        ? Object.fromEntries(
+            Object.entries(payload).filter(
+              ([key]) => dirtyFields[key as keyof typeof details],
+            ),
+          )
+        : { ...payload, seatsAvailable: Number(seatsAvailable) };
       return request<CatalogEvent>(
         "/events" + (event ? "/" + event.id : ""),
         token,
         event ? "PUT" : "POST",
-        {
-          ...details,
-          startsAt: new Date(details.startsAt).toISOString(),
-          ...(!event ? { seatsAvailable: Number(seatsAvailable) } : {}),
-        },
+        body,
       );
     },
     onSuccess: async () => {
@@ -156,7 +163,10 @@ export function EventForm({
           >
             Cancel
           </button>
-          <button className="primary" disabled={save.isPending}>
+          <button
+            className="primary"
+            disabled={save.isPending || (!!event && !isDirty)}
+          >
             {save.isPending
               ? "Saving…"
               : event

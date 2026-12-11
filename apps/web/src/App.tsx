@@ -34,11 +34,6 @@ export default function App() {
     saveSession(next);
     setSession(next);
     setExpired(false);
-    const dest = location.state?.from;
-    navigate(
-      ["/events", "/bookings", "/admin"].includes(dest) ? dest : "/events",
-      { replace: true },
-    );
   }
   if (!session) {
     return (
@@ -64,6 +59,19 @@ export default function App() {
           }
         />
       </Routes>
+    );
+  }
+  if (["/login", "/register"].includes(location.pathname)) {
+    const destination = location.state?.from;
+    return (
+      <Navigate
+        replace
+        to={
+          ["/events", "/bookings", "/admin"].includes(destination)
+            ? destination
+            : "/events"
+        }
+      />
     );
   }
   return (

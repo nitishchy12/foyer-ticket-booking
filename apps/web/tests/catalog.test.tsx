@@ -158,36 +158,64 @@ test("ordinary users who visit the admin URL see the catalog and no management n
   ).not.toBeInTheDocument();
 });
 
-test('an expired session clears cached authentication and returns to sign-in',async()=>{
- visit(vi.fn().mockImplementation(async()=>data({error:{message:'Sign in to continue.'}},401)))
- expect(await screen.findByRole('heading',{name:'Welcome back'})).toBeVisible()
- expect(screen.getByRole('status')).toHaveTextContent(/session expired/i)
- expect(sessionStorage.length).toBe(0)
-})
+test("an expired session clears cached authentication and returns to sign-in", async () => {
+  visit(
+    vi
+      .fn()
+      .mockImplementation(async () =>
+        data({ error: { message: "Sign in to continue." } }, 401),
+      ),
+  );
+  expect(
+    await screen.findByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  expect(screen.getByRole("status")).toHaveTextContent(/session expired/i);
+  expect(sessionStorage.length).toBe(0);
+});
 
-test('range errors prevent an invalid query and clearing filters resets the search',async()=>{
- const fetch=vi.fn().mockImplementation(async()=>data(page([event]))),user=visit(fetch)
- await user.click(screen.getByRole('button',{name:'Filters'}))
- await user.type(screen.getByLabelText('Start date'),'2099-01-30');await user.type(screen.getByLabelText('End date'),'2099-01-01')
- await user.click(screen.getByRole('button',{name:'Apply filters'}))
- expect(await screen.findByRole('alert')).toHaveTextContent('End date must be on or after start date.')
- await user.clear(screen.getByLabelText('Start date'));await user.clear(screen.getByLabelText('End date'))
- await user.type(screen.getByLabelText('Min price'),'20');await user.type(screen.getByLabelText('Max price'),'10')
- await user.click(screen.getByRole('button',{name:'Apply filters'}))
- expect(await screen.findByRole('alert')).toHaveTextContent('Max price must be at least min price.')
- expect(fetch.mock.calls.some(([url])=>url.includes('/search?'))).toBe(false)
- await user.click(screen.getByRole('button',{name:'Clear all filters'}))
- expect(screen.getByLabelText('Min price')).toHaveValue(null)
-})
+test("range errors prevent an invalid query and clearing filters resets the search", async () => {
+  const fetch = vi.fn().mockImplementation(async () => data(page([event]))),
+    user = visit(fetch);
+  await user.click(screen.getByRole("button", { name: "Filters" }));
+  await user.type(screen.getByLabelText("Start date"), "2099-01-30");
+  await user.type(screen.getByLabelText("End date"), "2099-01-01");
+  await user.click(screen.getByRole("button", { name: "Apply filters" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "End date must be on or after start date.",
+  );
+  await user.clear(screen.getByLabelText("Start date"));
+  await user.clear(screen.getByLabelText("End date"));
+  await user.type(screen.getByLabelText("Min price"), "20");
+  await user.type(screen.getByLabelText("Max price"), "10");
+  await user.click(screen.getByRole("button", { name: "Apply filters" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Max price must be at least min price.",
+  );
+  expect(fetch.mock.calls.some(([url]) => url.includes("/search?"))).toBe(
+    false,
+  );
+  await user.click(screen.getByRole("button", { name: "Clear all filters" }));
+  expect(screen.getByLabelText("Min price")).toHaveValue(null);
+});
 
-test('pagination fetches the requested page and exposes first and last boundaries',async()=>{
- const fetch=vi.fn().mockImplementation(async(url:string)=>{const n=Number(new URL('https://fixture.test'+url).searchParams.get('page'));return data({items:[{...event,name:n===1?'First event':'Last event'}],page:n,pageSize:9,total:10})})
- const user=visit(fetch)
- expect(await screen.findByText('First event')).toBeVisible()
- expect(screen.getByRole('button',{name:'Previous'})).toBeDisabled()
- await user.click(screen.getByRole('button',{name:'Next'}))
- expect(await screen.findByText('Last event')).toBeVisible()
- expect(screen.getByRole('button',{name:'Next'})).toBeDisabled()
- await user.click(screen.getByRole('button',{name:'Previous'}))
- expect(await screen.findByText('First event')).toBeVisible()
-})
+test("pagination fetches the requested page and exposes first and last boundaries", async () => {
+  const fetch = vi.fn().mockImplementation(async (url: string) => {
+    const n = Number(
+      new URL("https://fixture.test" + url).searchParams.get("page"),
+    );
+    return data({
+      items: [{ ...event, name: n === 1 ? "First event" : "Last event" }],
+      page: n,
+      pageSize: 9,
+      total: 10,
+    });
+  });
+  const user = visit(fetch);
+  expect(await screen.findByText("First event")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  expect(await screen.findByText("Last event")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Previous" }));
+  expect(await screen.findByText("First event")).toBeVisible();
+});

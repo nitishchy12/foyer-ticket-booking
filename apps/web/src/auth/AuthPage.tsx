@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -27,6 +27,7 @@ export function AuthPage({
   onSuccess: (session: Session) => void;
   expired: boolean;
 }) {
+  const location = useLocation();
   const [visible, setVisible] = useState(false);
   const schema = z.object({
     name: registering
@@ -173,7 +174,10 @@ export function AuthPage({
           </form>
           <p className="auth-switch">
             {registering ? "Already have an account?" : "New to Foyer?"}{" "}
-            <Link to={registering ? "/login" : "/register"}>
+            <Link
+              state={location.state}
+              to={registering ? "/login" : "/register"}
+            >
               {registering ? "Sign in" : "Create an account"}
             </Link>
           </p>
