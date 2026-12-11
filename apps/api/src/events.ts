@@ -188,5 +188,29 @@ export function eventsRouter(ctx: Context) {
     });
     res.sendStatus(204);
   });
+  router.post("/:id/add-seats", admin, async (req, res) => {
+    const { seats } = z
+      .strictObject({ seats: z.number().int().positive().max(capacityLimit) })
+      .parse(req.body);
+    const event = await ctx.db.$transaction(async (tx) => {
+      const row = await lockEvent(tx, req.params.id);
+      if (row.deletedAt)
+        throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
+      if (row.totalSeats + seats > capacityLimit)
+        throw new Problem(
+          409,
+          "CAPACITY_LIMIT_EXCEEDED",
+          "This addition would exceed the event capacity limit.",
+        );
+      return tx.event.update({
+        where: { id: row.id },
+        data: {
+          seatsAvailable: { increment: seats },
+          totalSeats: { increment: seats },
+        },
+      });
+    });
+    res.json(presentEvent(event));
+  });
   return router;
 }
