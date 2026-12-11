@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useReducer, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -164,19 +164,22 @@ export function useRefresh() {
       ),
     );
 }
-export function useStarted(iso: string) {
-  const [time, setTime] = useState(Date.now);
+export function useStarted(iso?: string) {
+  const [, redraw] = useReducer((version: number) => version + 1, 0);
+  const start = iso ? Date.parse(iso) : NaN;
   useEffect(() => {
-    const remaining = Date.parse(iso) - Date.now();
-    if (remaining <= 0) {
-      setTime(Date.now());
-      return;
+    let timer: number;
+    function schedule() {
+      const remaining = start - Date.now();
+      if (remaining <= 0) {
+        redraw();
+        return;
+      }
+      // Browsers store timeout delays as signed 32-bit milliseconds.
+      timer = window.setTimeout(schedule, Math.min(remaining, 2147483647));
     }
-    const timer = window.setTimeout(
-      () => setTime(Date.now()),
-      Math.min(remaining + 1, 2147483647),
-    );
-    return () => clearTimeout(timer);
-  }, [iso, time]);
-  return Date.parse(iso) <= time;
+    if (Number.isFinite(start)) schedule();
+    return () => window.clearTimeout(timer);
+  }, [start]);
+  return Date.now() >= start;
 }

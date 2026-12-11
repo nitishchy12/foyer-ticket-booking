@@ -52,21 +52,19 @@ test("login reports the server error and lets the user try again", async () => {
 });
 
 test("after sign-in, the requested page is restored and logout clears the session", async () => {
-  const fetch = vi
-    .fn()
-    .mockImplementation(async (path: string) =>
-      path.endsWith("/login")
-        ? Response.json({
-            token: "abc",
-            user: {
-              id: "u",
-              name: "Eva",
-              email: "eva@example.test",
-              role: "USER",
-            },
-          })
-        : Response.json([]),
-    );
+  const fetch = vi.fn().mockImplementation(async (path: string) =>
+    path.endsWith("/login")
+      ? Response.json({
+          token: "abc",
+          user: {
+            id: "u",
+            name: "Eva",
+            email: "eva@example.test",
+            role: "USER",
+          },
+        })
+      : Response.json([]),
+  );
   vi.stubGlobal("fetch", fetch);
   visit("/bookings");
   const user = userEvent.setup();

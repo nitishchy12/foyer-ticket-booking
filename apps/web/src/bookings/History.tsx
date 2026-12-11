@@ -72,6 +72,9 @@ export function History({ token }: { token: string }) {
     queryKey: ["bookings"],
     queryFn: () => request<Booking[]>("/bookings/me", token),
   });
+  const current = result.data?.find((b) => b.id === target?.id);
+  const started = useStarted(current?.eventStartsAt);
+  const eligible = current?.status === "CONFIRMED" && !started;
   const cancel = useMutation({
     mutationFn: (id: string) =>
       request<Booking>("/bookings/" + id + "/cancel", token, "POST"),
@@ -142,6 +145,11 @@ export function History({ token }: { token: string }) {
               {target.ticketCount === 1 ? "ticket" : "tickets"} to the available
               inventory? This cancellation is final.
             </p>
+            {!eligible && !cancel.isPending && (
+              <p className="notice">
+                This booking is no longer eligible for cancellation.
+              </p>
+            )}
             {cancel.error && (
               <p className="error" role="alert">
                 {cancel.error.message}
@@ -157,7 +165,7 @@ export function History({ token }: { token: string }) {
               </button>
               <button
                 className="danger"
-                disabled={cancel.isPending}
+                disabled={cancel.isPending || !eligible}
                 onClick={() => cancel.mutate(target.id)}
               >
                 {cancel.isPending ? "Cancelling…" : "Confirm cancellation"}
