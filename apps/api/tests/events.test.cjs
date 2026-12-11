@@ -277,3 +277,76 @@ describe("event discovery", () => {
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
   });
 });
+
+describe("administer existing events", () => {
+  const put = (id, body, auth = adminAuth) =>
+    request(app)
+      .put(catalog + "/" + id)
+      .set("Authorization", auth)
+      .send(body);
+
+  test("edits only supplied attributes and can retain its code", async () => {
+    const row = await makeEvent();
+    const response = await put(row.id, {
+      eventCode: row.eventCode.toLowerCase(),
+      venue: "Updated Hall",
+      ticketPrice: "88.90",
+    });
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: row.id,
+      eventCode: row.eventCode,
+      name: row.name,
+      venue: "Updated Hall",
+      ticketPrice: "88.90",
+    });
+    expect(
+      (
+        await db.event.findUniqueOrThrow({ where: { id: row.id } })
+      ).ticketPrice.toFixed(2),
+    ).toBe("88.90");
+  });
+
+  test("refuses a duplicate code and changes nothing else", async () => {
+    const [a, b] = await Promise.all([makeEvent(), makeEvent()]);
+    const response = await put(a.id, {
+      eventCode: b.eventCode,
+      venue: "Changed Hall",
+    });
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe("DUPLICATE_EVENT_CODE");
+    expect(
+      (await db.event.findUniqueOrThrow({ where: { id: a.id } })).venue,
+    ).toBe(a.venue);
+  });
+
+  test("rejects edits to inventory, unknown fields, invalid values and empty updates", async () => {
+    const event = await makeEvent();
+    for (const patch of [
+      { seatsAvailable: 20 },
+      { totalSeats: 100 },
+      { deletedAt: null },
+      { startsAt: new Date(NOW).toISOString() },
+      { ticketPrice: "1.005" },
+      {},
+    ]) {
+      expect((await put(event.id, patch)).status).toBe(400);
+    }
+    expect(
+      (await db.event.findUniqueOrThrow({ where: { id: event.id } }))
+        .seatsAvailable,
+    ).toBe(event.seatsAvailable);
+  });
+
+  test("enforces ownership of admin operations and validates identifiers", async () => {
+    const event = await makeEvent();
+    expect(
+      (await put(event.id, { name: "Changed" }, customerAuth)).status,
+    ).toBe(403);
+    expect((await put("invalid", { venue: "Hall" })).status).toBe(400);
+    expect((await put(randomUUID(), { venue: "Hall" })).status).toBe(404);
+    expect(
+      (await db.event.findUniqueOrThrow({ where: { id: event.id } })).name,
+    ).toBe(event.name);
+  });
+});
