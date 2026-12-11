@@ -1,0 +1,84 @@
+> turnstile-api@1.0.0 format
+> prettier --check src tests
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> turnstile-api@1.0.0 lint
+> eslint src tests
+
+
+> turnstile-api@1.0.0 generate
+> prisma generate
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+✔ Generated Prisma Client (v7.10.1) to ./node_modules/@prisma/client in 238ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+
+
+> turnstile-api@1.0.0 typecheck
+> tsc --noEmit
+
+
+> turnstile-api@1.0.0 build
+> npm run generate && tsc
+
+
+> turnstile-api@1.0.0 generate
+> prisma generate
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+✔ Generated Prisma Client (v7.10.1) to ./node_modules/@prisma/client in 425ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+
+
+> turnstile-api@1.0.0 migrate
+> prisma migrate deploy
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "event_test", schema "public" at "<local test database>"
+
+1 migration found in prisma/migrations
+
+
+No pending migrations to apply.
+
+> turnstile-api@1.0.0 precoverage
+> tsc
+
+
+> turnstile-api@1.0.0 coverage
+> jest --runInBand --coverage --json --outputFile=<jest-result>
+
+-------------|---------|----------|---------|---------|-------------------
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------|---------|----------|---------|---------|-------------------
+All files    |   94.32 |    92.52 |   89.18 |   94.64 |
+ app.ts      |   98.14 |    96.42 |    87.5 |   98.03 | 54
+ auth.ts     |      98 |    93.75 |     100 |   97.87 | 108
+ bookings.ts |   98.07 |     87.5 |     100 |     100 | 88,133
+ config.ts   |     100 |      100 |     100 |     100 |
+ events.ts   |     100 |      100 |     100 |     100 |
+ seed.ts     |   81.48 |    91.66 |      60 |      80 | 78-86
+ server.ts   |   70.58 |    57.14 |   54.54 |   71.87 | 22,38-48
+ shared.ts   |     100 |      100 |     100 |     100 |
+-------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 8 passed, 8 total
+Tests:       92 passed, 92 total
+Snapshots:   0 total
+Time:        13.858 s, estimated 18 s
+Ran all test suites.
+Test results written to: ../../../../..<jest-result>

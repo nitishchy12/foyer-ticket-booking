@@ -5,8 +5,8 @@ The catalog workstream reviewed transaction boundaries in the booking and cancel
 | Priority | Finding | Resolution and evidence |
 | --- | --- | --- |
 | High | Prisma Decimal's default 20 significant digits rounded 9,999,999,999.99 × 999,999,999 down by one paisa. The database's exact-total constraint then rejected a valid purchase. | Failing integration case in `b594944`, corrected calculation in `11537c0`. The upper-bound test returned exactly 9999999989990000000.01. |
-| Operational | Prisma's schema option and PostgreSQL's raw-query search path must select the same schema to lock the intended event table. | Default Compose uses public. The browser runner sets both schema and search_path for each disposable database schema. |
-| Operational | The API runtime image needs prisma.config.ts for migrations to resolve their datasource. | Flagged to the infrastructure workstream for image startup verification. See the Compose verification result before local submission. |
+| Operational | Prisma's schema option and PostgreSQL's raw-query search path must select the same schema to lock the intended event table. | Reproduced with the configuration test in `3fbcfe6`. The adapter fix in `6e374ed` derives both the ORM schema and the PostgreSQL search path from the same validated identifier. |
+| Operational | The API runtime image needs prisma.config.ts for migrations to resolve their datasource. | The production image copies the Prisma config. The clean-clone startup and restart checks passed. [Container evidence](e2e-compose.md) |
 
 ## Database integrity
 

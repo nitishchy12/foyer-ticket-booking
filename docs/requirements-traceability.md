@@ -308,11 +308,11 @@ Implementation in `apps/api/src/app.ts`, `server.ts`, `config.ts`, `auth.ts` and
 | 08-23 | Provide readiness that checks PostgreSQL | health and readiness expose a request ID and check the real database | Verified |
 | 08-24 | Expose a generated request correlation ID | health and readiness expose a request ID and check the real database | Verified |
 | 08-25 | Log method, route, status, request duration and safe error code | app.ts and server.ts; startup and shutdown verification | Implemented |
-| 08-26 | Support graceful server shutdown | app.ts and server.ts; startup and shutdown verification | Implemented |
-| 08-27 | Environment-based secret and origin configuration | app.ts and server.ts; startup and shutdown verification | Implemented |
-| 08-28 | Generate OpenAPI request/response schemas, role and bearer descriptions, examples and errors for every mandatory route | [OpenAPI document](openapi.yaml); /docs/ and /openapi.yaml | Implemented |
+| 08-26 | Support graceful server shutdown | Server entrypoint test and production container shutdown / restart in reports/e2e-compose.md | Verified |
+| 08-27 | Environment-based secret and origin configuration | Settings tests and production Compose environment checks | Verified |
+| 08-28 | Generate OpenAPI request/response schemas, role and bearer descriptions, examples and errors for every mandatory route | Validated YAML and Swagger rendered in production Chromium (reports/e2e-compose.md) | Verified |
 | 08-29 | Document bearer storage and XSS trade-off | [Design decisions](decisions.md); no auth cookie is used | Verified |
-| 08-30 | Report actual dependency scan findings | See final verification report; a scanner is one evidence source | Implemented |
+| 08-30 | Report actual dependency scan findings | Full and production-only dependency scans in reports/summary.md | Verified |
 
 ## 10.1 Authentication interface (§§10.1, 11, 14.7)
 
@@ -473,7 +473,7 @@ Git commit pairs show executed red and green cycles. Integration cases run throu
 | 13-26 | Review test sensitivity with four controlled changes | [Independent review and mutation outcomes](../reports/review.md) | Verified |
 | 13-27 | Restore correct implementation and rerun affected suites | [Independent review and mutation outcomes](../reports/review.md) | Verified |
 | 13-28 | High-priority finding fixed and regression retained | Loss of one paisa in maximum-size order; tested correction in 11537c0 | Verified |
-| 13-29 | Should Have — backend line/statement ≥90%, branch ≥85%; frontend meaningful critical workflow coverage | See measured results in reports and the final README. Goals are compared to actual figures, not enforced by weakening assertions. | Implemented |
+| 13-29 | Should Have — backend line/statement ≥90%, branch ≥85%; frontend meaningful critical workflow coverage | Measured percentages by layer in reports/summary.md and the two coverage JSON files | Verified |
 
 ## 21 Local infrastructure and release (§§21–24, 30)
 
@@ -491,7 +491,7 @@ Implementation `compose.yaml`, API and web Dockerfiles, `.env.example`, `.github
 | 21-08 | Explicit demo/admin seed | Compose manifest, Dockerfiles, env example and seed script | Implemented |
 | 21-09 | Keep credentials outside image and repository | Compose manifest, Dockerfiles, env example and seed script | Implemented |
 | 21-10 | Committed lockfiles and npm ci | Compose manifest, Dockerfiles, env example and seed script | Implemented |
-| 21-11 | Clean-clone local build, restart, persistence and shutdown | Compose smoke test records HTTP and persistence assertions in reports/e2e-compose.md | Implemented |
+| 21-11 | Clean-clone local build, restart, persistence and shutdown | Production builds, registration and booking history across container replacement in reports/e2e-compose.md | Verified |
 | 21-12 | CI triggers for pushes and pull requests | GitHub Actions quality workflow and local commands | Implemented |
 | 21-13 | Install locked dependencies | GitHub Actions quality workflow and local commands | Implemented |
 | 21-14 | Format check | GitHub Actions quality workflow and local commands | Implemented |
@@ -534,8 +534,8 @@ Repository-level deliverables. The brief conditions the final submission bundle 
 | 25-15 | Examples of genuine TDD and actual refactors | Commit pairs in §13 above | Implemented |
 | 25-16 | CI versus optional CD status | README and GitHub Actions workflow | Implemented |
 | 25-17 | Troubleshooting, limitations and reviewer access | README | Implemented |
-| 25-18 | Explain architecture, concurrency, edge cases and limitations in interview notes | docs/interview-notes.md | In progress |
-| 25-19 | Interview reflections reference actual evidence and personal actions require confirmation | docs/interview-notes.md and prompts/README.md | In progress |
+| 25-18 | Explain architecture, concurrency, edge cases and limitations in interview notes | docs/interview-notes.md links to the implementation, tests and actual red/green commits | Verified |
+| 25-19 | Interview reflections reference actual evidence and personal actions require confirmation | Interview notes distinguish recorded work from the candidate’s pending personal review | Verified |
 | 25-20 | Exact My AI Usage heading and truthful contribution record | README | Implemented |
 | 25-21 | Document AI roles, verification, actual mistakes and corrections | README and reports/review.md | Implemented |
 | 25-22 | Requirements matrix relates each rule to code/tests/evidence | This matrix and the original brief | Implemented |
@@ -553,12 +553,12 @@ Repository-level deliverables. The brief conditions the final submission bundle 
 | 25-34 | Add seats screenshot | [Captured from running app](screenshots/add-seats.png) | Verified |
 | 25-35 | Mobile dashboard screenshot | [Captured from running app](screenshots/mobile-discovery.png) | Verified |
 | 25-36 | Mobile booking dialog screenshot | [Captured from running app](screenshots/mobile-booking.png) | Verified |
-| 25-37 | Backend tests and coverage | reports/ — Jest report and coverage summary | Implemented |
-| 25-38 | Frontend tests and coverage | [Vitest results](../reports/frontend-tests.txt), 19 passing cases; [coverage](../reports/frontend-coverage.json) | Verified |
+| 25-37 | Backend tests and coverage | reports/backend-tests.json and reports/backend-coverage.json | Verified |
+| 25-38 | Frontend tests and coverage | reports/frontend-tests.txt and reports/frontend-coverage.json | Verified |
 | 25-39 | Playwright report | [Playwright results](../reports/e2e-playwright.json), 5 passing browser journeys | Verified |
-| 25-40 | Concurrency, actual pass/fail/skip and environment | reports/ — Suite results, summary and review | Implemented |
-| 25-41 | Build, lint and type checking evidence | reports/ — Pipeline logs and summary | Implemented |
-| 25-42 | Execution date, commands and unresolved issues | reports/ — reports/summary.md | In progress |
+| 25-40 | Concurrency, actual pass/fail/skip and environment | reports/concurrency.md and reports/summary.md | Verified |
+| 25-41 | Build, lint and type checking evidence | reports/api-checks.txt and reports/web-checks.txt | Verified |
+| 25-42 | Execution date, commands and unresolved issues | Measured commands, environment and limitations in reports/summary.md | Verified |
 | 25-43 | Account for primary and all three workstream native conversation exports | [Original request and export inventory](../prompts/README.md) | Blocked |
 | 25-44 | Candidate confirms manual review and own changes before final disclosure | [Export inventory](../prompts/README.md) and README | Blocked |
 | 25-45 | Do not publish without explicit approval | No public repository or deployment claimed; publication reserved for candidate | Verified |

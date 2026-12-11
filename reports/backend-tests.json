@@ -1,0 +1,521 @@
+{
+  "numPassedTestSuites": 8,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 92,
+  "numPassedTests": 92,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "startTime": 1796971748078,
+  "success": true,
+  "suites": [
+    {
+      "file": "apps/api/tests/seed.test.cjs",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "admin provisioning is repeatable and never promotes an existing attendee",
+          "status": "passed",
+          "durationMs": 3126
+        },
+        {
+          "name": "demo seed populates the real catalog without resetting existing stock",
+          "status": "passed",
+          "durationMs": 1828
+        },
+        {
+          "name": "existing admin credentials and demo stock survive repeated seed invocations",
+          "status": "passed",
+          "durationMs": 363
+        }
+      ]
+    },
+    {
+      "file": "apps/api/tests/http.test.cjs",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "health and readiness expose a request ID and check the real database",
+          "status": "passed",
+          "durationMs": 91
+        },
+        {
+          "name": "connectivity errors use a retryable public response",
+          "status": "passed",
+          "durationMs": 13
+        },
+        {
+          "name": "oversized bodies and malformed JSON return validation errors",
+          "status": "passed",
+          "durationMs": 31
+        },
+        {
+          "name": "limits are per client through the explicitly configured ingress",
+          "status": "passed",
+          "durationMs": 276
+        },
+        {
+          "name": "proxy setting defaults to direct connection and accepts exactly one hop",
+          "status": "passed",
+          "durationMs": 12
+        },
+        {
+          "name": "production entrypoint serves OpenAPI and closes the listening socket and pool",
+          "status": "passed",
+          "durationMs": 201
+        },
+        {
+          "name": "custom Prisma schema selects the same PostgreSQL search path used by row locks",
+          "status": "passed",
+          "durationMs": 21
+        }
+      ]
+    },
+    {
+      "file": "apps/api/tests/bookings.test.cjs",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "exact inventory purchase stores the quantity and exact decimal price",
+          "status": "passed",
+          "durationMs": 147
+        },
+        {
+          "name": "invalid booking {\"tickets\":0} changes nothing",
+          "status": "passed",
+          "durationMs": 28
+        },
+        {
+          "name": "invalid booking {\"tickets\":-1} changes nothing",
+          "status": "passed",
+          "durationMs": 19
+        },
+        {
+          "name": "invalid booking {\"tickets\":1.5} changes nothing",
+          "status": "passed",
+          "durationMs": 20
+        },
+        {
+          "name": "invalid booking {} changes nothing",
+          "status": "passed",
+          "durationMs": 23
+        },
+        {
+          "name": "invalid booking {\"tickets\":\"1\"} changes nothing",
+          "status": "passed",
+          "durationMs": 21
+        },
+        {
+          "name": "invalid booking {\"tickets\":1000000001} changes nothing",
+          "status": "passed",
+          "durationMs": 19
+        },
+        {
+          "name": "invalid booking {\"tickets\":1,\"totalPrice\":\"0.00\"} changes nothing",
+          "status": "passed",
+          "durationMs": 19
+        },
+        {
+          "name": "missing, deleted, started and insufficient events cannot be booked",
+          "status": "passed",
+          "durationMs": 111
+        },
+        {
+          "name": "ten distinct users contend for five seats: five purchases, five conflicts, zero seats",
+          "status": "passed",
+          "durationMs": 210
+        },
+        {
+          "name": "failed booking insert rolls inventory deduction back",
+          "status": "passed",
+          "durationMs": 96
+        },
+        {
+          "name": "large valid quantities retain every paisa at the upper price boundary",
+          "status": "passed",
+          "durationMs": 37
+        }
+      ]
+    },
+    {
+      "file": "apps/api/tests/events.test.cjs",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "create an event persists normalized codes, exact prices, UTC instants and initial capacity",
+          "status": "passed",
+          "durationMs": 48
+        },
+        {
+          "name": "create an event requires authentication and an administrator",
+          "status": "passed",
+          "durationMs": 20
+        },
+        {
+          "name": "create an event database uniqueness resolves simultaneous normalized duplicates",
+          "status": "passed",
+          "durationMs": 62
+        },
+        {
+          "name": "create an event rejects invalid eventCode = \"   \"",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event rejects invalid name = \"\"",
+          "status": "passed",
+          "durationMs": 8
+        },
+        {
+          "name": "create an event rejects invalid venue = null",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event rejects invalid category = \"Unlisted\"",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event rejects invalid startsAt = \"2028-02-30T12:00:00Z\"",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event rejects invalid startsAt = \"2032-01-01T12:00:00\"",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event rejects invalid startsAt = null",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "create an event rejects invalid ticketPrice = -1",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "create an event rejects invalid ticketPrice = \"1.234\"",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "create an event rejects invalid ticketPrice = \"\"",
+          "status": "passed",
+          "durationMs": 8
+        },
+        {
+          "name": "create an event rejects invalid ticketPrice = 10000000000",
+          "status": "passed",
+          "durationMs": 8
+        },
+        {
+          "name": "create an event rejects invalid seatsAvailable = -1",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event rejects invalid seatsAvailable = 2.5",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event rejects invalid seatsAvailable = \"5\"",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "create an event rejects invalid seatsAvailable = 1000000001",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event rejects invalid unexpected = \"field\"",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "create an event requires all event attributes",
+          "status": "passed",
+          "durationMs": 51
+        },
+        {
+          "name": "event discovery authenticates both catalog endpoints",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "event discovery lists upcoming rows including sold-out, excludes removed and started events",
+          "status": "passed",
+          "durationMs": 39
+        },
+        {
+          "name": "event discovery stable page ordering breaks start-time ties by id",
+          "status": "passed",
+          "durationMs": 62
+        },
+        {
+          "name": "event discovery partial name and venue are case insensitive and treat SQL wildcards as literal text",
+          "status": "passed",
+          "durationMs": 64
+        },
+        {
+          "name": "event discovery category and price filters work independently and in combination",
+          "status": "passed",
+          "durationMs": 89
+        },
+        {
+          "name": "event discovery date-only end bounds cover the full UTC day; explicit instant bounds are inclusive",
+          "status": "passed",
+          "durationMs": 63
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"startDate\":\"2030-02-30\"}",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"endDate\":\"garbage\"}",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"startDate\":\"2028-01-02\",\"endDate\":\"2028-01-01\"}",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"minPrice\":\"10\",\"maxPrice\":\"9.99\"}",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"minPrice\":\"-1\"}",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"maxPrice\":\"1e4\"}",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"category\":\"Pottery\"}",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"page\":\"0\"}",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"pageSize\":\"101\"}",
+          "status": "passed",
+          "durationMs": 9
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"page\":\"1.5\"}",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"page\":\"1000001\"}",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "event discovery rejects malformed filter or pagination {\"sort\":\"random\"}",
+          "status": "passed",
+          "durationMs": 10
+        },
+        {
+          "name": "administer existing events edits only supplied attributes and can retain its code",
+          "status": "passed",
+          "durationMs": 33
+        },
+        {
+          "name": "administer existing events refuses a duplicate code and changes nothing else",
+          "status": "passed",
+          "durationMs": 34
+        },
+        {
+          "name": "administer existing events rejects edits to inventory, unknown fields, invalid values and empty updates",
+          "status": "passed",
+          "durationMs": 55
+        },
+        {
+          "name": "administer existing events enforces ownership of admin operations and validates identifiers",
+          "status": "passed",
+          "durationMs": 29
+        },
+        {
+          "name": "archive an event ordinary users cannot archive events",
+          "status": "passed",
+          "durationMs": 35
+        },
+        {
+          "name": "archive an event archiving hides the event, preserves it and rejects later edits",
+          "status": "passed",
+          "durationMs": 79
+        },
+        {
+          "name": "seat additions simultaneous additions persist each increment in capacity and availability",
+          "status": "passed",
+          "durationMs": 62
+        },
+        {
+          "name": "seat additions rejects malformed seat additions without changing inventory",
+          "status": "passed",
+          "durationMs": 67
+        },
+        {
+          "name": "seat additions reserves enough integer space for outstanding tickets to be cancelled",
+          "status": "passed",
+          "durationMs": 16
+        },
+        {
+          "name": "seat additions protects the route and rejects missing and deleted events",
+          "status": "passed",
+          "durationMs": 38
+        },
+        {
+          "name": "catalog mutations racing with a purchase repricing and booking agree on one complete price snapshot",
+          "status": "passed",
+          "durationMs": 46
+        },
+        {
+          "name": "catalog mutations racing with a purchase archiving and booking serialize into a valid inventory and history",
+          "status": "passed",
+          "durationMs": 54
+        },
+        {
+          "name": "a booking overlapping a seat addition preserves both inventory changes",
+          "status": "passed",
+          "durationMs": 43
+        },
+        {
+          "name": "PostgreSQL independently rejects invalid inventory, price and noncanonical code",
+          "status": "passed",
+          "durationMs": 36
+        }
+      ]
+    },
+    {
+      "file": "apps/api/tests/auth.test.cjs",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "register normalizes email, hashes the password and returns only public user data",
+          "status": "passed",
+          "durationMs": 165
+        },
+        {
+          "name": "reject invalid or privileged registration {\"email\":\"bad\"}",
+          "status": "passed",
+          "durationMs": 7
+        },
+        {
+          "name": "reject invalid or privileged registration {\"password\":\"short\"}",
+          "status": "passed",
+          "durationMs": 4
+        },
+        {
+          "name": "reject invalid or privileged registration {\"name\":\" \"}",
+          "status": "passed",
+          "durationMs": 20
+        },
+        {
+          "name": "reject invalid or privileged registration {\"role\":\"ADMIN\"}",
+          "status": "passed",
+          "durationMs": 5
+        },
+        {
+          "name": "reject invalid or privileged registration {\"password\":null}",
+          "status": "passed",
+          "durationMs": 6
+        },
+        {
+          "name": "duplicate registrations share one normalized identity",
+          "status": "passed",
+          "durationMs": 159
+        },
+        {
+          "name": "valid credentials restore the public session; wrong credentials have a uniform error",
+          "status": "passed",
+          "durationMs": 266
+        },
+        {
+          "name": "protected API verifies signature, expiry, claims and current account",
+          "status": "passed",
+          "durationMs": 67
+        }
+      ]
+    },
+    {
+      "file": "apps/api/tests/cancellation.test.cjs",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "owner can cancel a deleted upcoming event exactly once, and retain cancelled history",
+          "status": "passed",
+          "durationMs": 252
+        },
+        {
+          "name": "ownership, existence and authentication checks leave inventory untouched",
+          "status": "passed",
+          "durationMs": 77
+        },
+        {
+          "name": "start boundary (0 milliseconds) blocks cancellation",
+          "status": "passed",
+          "durationMs": 51
+        },
+        {
+          "name": "start boundary (-1 milliseconds) blocks cancellation",
+          "status": "passed",
+          "durationMs": 44
+        },
+        {
+          "name": "simultaneous booking and cancellation preserve the seat balance",
+          "status": "passed",
+          "durationMs": 61
+        },
+        {
+          "name": "failure restoring inventory rolls the status change back",
+          "status": "passed",
+          "durationMs": 84
+        }
+      ]
+    },
+    {
+      "file": "apps/api/tests/unit/credentials.test.cjs",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "email normalization and trimmed names retain attendee identity",
+          "status": "passed",
+          "durationMs": 2
+        },
+        {
+          "name": "password length boundaries preserve intentional whitespace",
+          "status": "passed",
+          "durationMs": 1
+        }
+      ]
+    },
+    {
+      "file": "apps/api/tests/history.test.cjs",
+      "status": "passed",
+      "cases": [
+        {
+          "name": "history is owner-scoped and retains purchased details after catalog changes and removal",
+          "status": "passed",
+          "durationMs": 113
+        }
+      ]
+    }
+  ]
+}

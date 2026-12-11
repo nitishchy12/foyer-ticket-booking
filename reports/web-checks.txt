@@ -1,0 +1,75 @@
+> foyer-web@1.0.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> foyer-web@1.0.0 lint
+> eslint src tests
+
+
+> foyer-web@1.0.0 typecheck
+> tsc --noEmit
+
+
+> foyer-web@1.0.0 coverage
+> vitest run --coverage
+
+
+ RUN  v5.1.2 <project>/apps/web
+      Coverage enabled with v8
+
+
+ Test Files  5 passed (5)
+      Tests  19 passed (19)
+   Start at  12:18:48
+   Duration  8.41s (environment 35%, tests 34%, import 18%, setup 9%, transform 2%, worker 2%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   92.88 |    91.13 |   88.23 |   93.27 |
+ src               |   93.33 |       90 |     100 |    93.1 |
+  App.tsx          |     100 |       90 |     100 |     100 | 70
+  main.tsx         |       0 |      100 |     100 |       0 | 9-12
+ src/admin         |   94.33 |    89.89 |    92.3 |   94.23 |
+  Admin.tsx        |   90.62 |    92.59 |    87.5 |   90.32 | 131,159,220
+  EventForm.tsx    |     100 |    86.66 |     100 |     100 | 82-98,152,170
+ src/auth          |     100 |    95.83 |     100 |     100 |
+  AuthPage.tsx     |     100 |    95.83 |     100 |     100 | 52-58
+ src/bookings      |   85.18 |    79.41 |   69.23 |   84.61 |
+  History.tsx      |   85.18 |    79.41 |   69.23 |   84.61 | 88,110,139-162
+ src/components    |   93.02 |    88.23 |      95 |   94.73 |
+  Shared.tsx       |   93.02 |    88.23 |      95 |   94.73 | 40-41
+ src/events        |   93.65 |    94.11 |      84 |    93.1 |
+  ...ingDialog.tsx |   85.71 |     86.2 |   66.66 |   84.61 | 92,111
+  Discovery.tsx    |   89.47 |    97.05 |      75 |   88.23 | 107,137
+ src/lib           |    92.3 |    95.65 |   85.71 |   95.83 |
+  api.ts           |    92.3 |    95.65 |   85.71 |   95.83 | 80
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 92.88% ( 235/253 )
+Branches     : 91.13% ( 288/316 )
+Functions    : 88.23% ( 90/102 )
+Lines        : 93.27% ( 222/238 )
+================================================================================
+
+> foyer-web@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2373 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.57 kB │ gzip:   0.34 kB
+dist/assets/archivo-black-latin-400-normal-HW9MwEcM.woff    13.00 kB
+dist/assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2    18.22 kB
+dist/assets/archivo-black-latin-400-normal-BTVu2TQR.woff2   18.60 kB
+dist/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2        36.93 kB
+dist/assets/index-PGimp8th.css                              19.89 kB │ gzip:   5.93 kB
+dist/assets/index--P17jiFN.js                              445.63 kB │ gzip: 138.30 kB
+
+✓ built in 1.32s

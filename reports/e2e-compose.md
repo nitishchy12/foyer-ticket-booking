@@ -38,3 +38,12 @@ Production assets, OpenAPI, Swagger, readiness, private admin provisioning, demo
 The review found that a proxy shared by all attendees could collapse authentication rate limits onto one client address. The Compose API now accepts traffic on its internal network, Nginx replaces the forwarded client address, and direct development uses the default trust configuration. The initial image review also found the missing runtime Prisma config. Both clean-clone startup cycles loaded it and applied migrations before serving requests. Explicit Docker copy paths and dependency exclusions keep host dependencies out of both runtime images.
 
 Actionlint 1.7.7, including ShellCheck, reported no diagnostics for the workflow at commit `d535d9d`. The checks ran locally. A hosted GitHub Actions result requires an authorized push or pull request. [Workflow](../.github/workflows/quality.yml)
+
+## Final application revision
+
+A clean clone of `6a0af5c` installed the three lockfiles, built both applications and ran the same five Playwright journeys. They passed in 20.2 seconds with zero failed, skipped or flaky cases. After the session interruption during a Docker image build, the full container smoke command was rerun from that checkout. It exited 0, including the browser checks and persistence assertions after replacing the containers. Its terminal output included:
+
+```text
+Chromium rendered the interactive Swagger operation list and the production SPA receipt after sign-in.
+Production assets, OpenAPI, Swagger, readiness, private admin provisioning, demo data, registration and booking verified. User and booking IDs persisted across compose down/up; cancellation restored the original inventory.
+```
