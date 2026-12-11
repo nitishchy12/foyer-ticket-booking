@@ -2,7 +2,8 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY apps/web/package*.json ./
 RUN npm ci
-COPY apps/web/ ./
+COPY apps/web/tsconfig.json apps/web/vite.config.ts apps/web/index.html ./
+COPY apps/web/src ./src
 RUN npm run build
 
 FROM nginx:stable-alpine

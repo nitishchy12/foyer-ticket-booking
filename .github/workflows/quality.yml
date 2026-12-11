@@ -1,0 +1,76 @@
+name: Verify ticket booking
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+            e2e/package-lock.json
+      - name: Start disposable PostgreSQL databases
+        shell: bash
+        run: |
+          set -euo pipefail
+          password=$(openssl rand -hex 32)
+          signing_secret=$(openssl rand -hex 48)
+          echo "::add-mask::$password"
+          echo "::add-mask::$signing_secret"
+          docker run --detach --name ticket-ci-db --publish 127.0.0.1:5432:5432 \
+            -e POSTGRES_PASSWORD="$password" -e POSTGRES_USER=review -e POSTGRES_DB=event_test \
+            --health-cmd='pg_isready -U review -d event_test' --health-interval=2s --health-retries=30 postgres:16-alpine
+          for i in {1..45}; do
+            if [[ "$(docker inspect -f '{{.State.Health.Status}}' ticket-ci-db)" == healthy ]]; then break; fi
+            sleep 2
+          done
+          docker exec ticket-ci-db createdb -U review event_e2e
+          echo "DATABASE_URL=postgresql://review:$password@127.0.0.1:5432/event_test" >> "$GITHUB_ENV"
+          echo "E2E_DATABASE_URL=postgresql://review:$password@127.0.0.1:5432/event_e2e" >> "$GITHUB_ENV"
+          echo "JWT_SECRET=$signing_secret" >> "$GITHUB_ENV"
+      - name: Install locked dependencies
+        run: |
+          npm ci --prefix apps/api
+          npm ci --prefix apps/web
+          npm ci --prefix e2e
+      - name: API checks and real PostgreSQL integration coverage
+        working-directory: apps/api
+        run: |
+          npm run build
+          npm run migrate
+          npm run format
+          npm run lint
+          npm run typecheck
+          npm run coverage
+      - name: Client checks, tests and production build
+        working-directory: apps/web
+        run: |
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm run coverage
+          npm run build
+      - name: Browser journeys and accessibility smoke tests
+        working-directory: e2e
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm test
+      - name: Verify production containers and data after restart
+        run: node e2e/compose-smoke.mjs
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-reports
+          path: |
+            apps/api/coverage
+            apps/web/coverage
+            e2e/playwright-report
+            e2e/test-results/results.json
