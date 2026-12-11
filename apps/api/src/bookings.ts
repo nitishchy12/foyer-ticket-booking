@@ -78,5 +78,13 @@ export function bookingsRouter(ctx: Context) {
       .status(201)
       .json(await purchase(ctx, res.locals.user.id, req.params.id, tickets));
   });
+  router.get("/bookings/me", async (_req, res) => {
+    const rows = await ctx.db.booking.findMany({
+      where: { userId: res.locals.user.id },
+      include: { event: { select: { startsAt: true } } },
+      orderBy: [{ bookedAt: "desc" }, { id: "desc" }],
+    });
+    res.json(rows.map(({ event, ...row }) => present(row, event.startsAt)));
+  });
   return router;
 }
