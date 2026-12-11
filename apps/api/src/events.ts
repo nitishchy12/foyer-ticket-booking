@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { Prisma, type Event } from "@prisma/client";
 import { z } from "zod";
-import { admin, type Context, Problem } from "./shared";
+import { admin, type Context, lockEvent, Problem } from "./shared";
 
 const capacityLimit = 1_000_000_000;
 const categories = z.enum([
@@ -37,6 +37,12 @@ const attributes = z.strictObject({
     .transform((value) => new Date(value)),
   ticketPrice: money,
 });
+const updateBody = attributes
+  .partial()
+  .refine(
+    (value) => Object.keys(value).length > 0,
+    "Supply at least one change.",
+  );
 const createBody = attributes.extend({
   seatsAvailable: z.number().int().min(0).max(capacityLimit),
 });
@@ -158,6 +164,17 @@ export function eventsRouter(ctx: Context) {
       data: { ...data, totalSeats: data.seatsAvailable },
     });
     res.status(201).json(presentEvent(event));
+  });
+  router.put("/:id", admin, async (req, res) => {
+    const data = updateBody.parse(req.body);
+    const event = await ctx.db.$transaction(async (tx) => {
+      const row = await lockEvent(tx, req.params.id);
+      if (row.deletedAt)
+        throw new Problem(404, "EVENT_NOT_FOUND", "Event not found.");
+      if (data.startsAt) requireFuture(data.startsAt, ctx.now());
+      return tx.event.update({ where: { id: row.id }, data });
+    });
+    res.json(presentEvent(event));
   });
   return router;
 }
