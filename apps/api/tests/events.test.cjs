@@ -448,3 +448,67 @@ describe("seat additions", () => {
     expect((await add(randomUUID(), { seats: 1 })).status).toBe(404);
   });
 });
+
+describe("catalog mutations racing with a purchase", () => {
+  const buy = (id) =>
+    request(app)
+      .post(catalog + "/" + id + "/book")
+      .set("Authorization", customerAuth)
+      .send({ tickets: 2 });
+
+  test("repricing and booking agree on one complete price snapshot", async () => {
+    const before = { name: "First programme", ticketPrice: "10.20" },
+      after = { name: "Revised programme", ticketPrice: "41.08" };
+    const event = await makeEvent({ ...before, seatsAvailable: 4 });
+    const [sale, edit] = await Promise.all([
+      buy(event.id),
+      request(app)
+        .put(catalog + "/" + event.id)
+        .set("Authorization", adminAuth)
+        .send(after),
+    ]);
+    expect(edit.status).toBe(200);
+    expect(sale.status).toBe(201);
+    const booked = await db.booking.findUniqueOrThrow({
+      where: { id: sale.body.id },
+    });
+    const snapshot = [
+      booked.eventSnapshot.name,
+      booked.unitPrice.toFixed(2),
+      booked.totalPrice.toFixed(2),
+    ];
+    expect([
+      ["First programme", "10.20", "20.40"],
+      ["Revised programme", "41.08", "82.16"],
+    ]).toContainEqual(snapshot);
+    expect(
+      (await db.event.findUniqueOrThrow({ where: { id: event.id } }))
+        .seatsAvailable,
+    ).toBe(2);
+    expect(await db.booking.count({ where: { eventId: event.id } })).toBe(1);
+  });
+
+  test("archiving and booking serialize into a valid inventory and history", async () => {
+    const event = await makeEvent({ seatsAvailable: 4 });
+    const [sale, archived] = await Promise.all([
+      buy(event.id),
+      request(app)
+        .delete(catalog + "/" + event.id)
+        .set("Authorization", adminAuth),
+    ]);
+    expect(archived.status).toBe(204);
+    expect([201, 404]).toContain(sale.status);
+    const committed = sale.status === 201;
+    expect(
+      await db.event.findUniqueOrThrow({ where: { id: event.id } }),
+    ).toMatchObject({ deletedAt: NOW, seatsAvailable: committed ? 2 : 4 });
+    expect(
+      await db.booking.count({
+        where: { eventId: event.id, status: "CONFIRMED" },
+      }),
+    ).toBe(committed ? 1 : 0);
+    const retry = await buy(event.id);
+    expect(retry.status).toBe(404);
+    expect(retry.body.error.code).toBe("EVENT_NOT_FOUND");
+  });
+});
