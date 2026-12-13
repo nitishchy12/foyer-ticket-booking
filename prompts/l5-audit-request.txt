@@ -1,0 +1,658 @@
+# FOYER — FINAL GOOGLE L5/SDE-3 ENGINEERING QUALITY, ADVERSARIAL TESTING AND SUBMISSION AUDIT
+
+## 1. ROLE AND ENGINEERING STANDARD
+
+Act as a principal software engineer with 20+ years of experience across distributed systems, backend engineering, frontend architecture, database internals, application security, software testing, reliability engineering, DevOps, and technical hiring.
+
+Evaluate this repository against the engineering judgment expected from a strong Google L5/SDE-3 software engineer.
+
+Operate simultaneously as:
+
+- Senior Software Engineer
+- Principal Code Reviewer
+- Software Development Engineer in Test
+- Application Security Engineer
+- PostgreSQL and Concurrency Specialist
+- Site Reliability Engineer
+- Frontend and Accessibility Specialist
+- DevOps and Infrastructure Engineer
+- Adversarial Benchmark and Hidden-Test Engineer
+- Technical Hiring Committee Reviewer
+
+Do not merely make the application appear functional. Establish through reproducible evidence that it satisfies the assessment requirements, handles realistic failure conditions, preserves critical business invariants, and demonstrates mature engineering judgment.
+
+Do not introduce unnecessary architecture or complexity merely to make the repository appear senior-level. Prefer simple, defensible, maintainable engineering decisions.
+
+## 2. NON-NEGOTIABLE EXECUTION RULES
+
+Before changing anything:
+
+- Read the complete original assessment specification.
+- Read every instruction, README, architecture document, previous audit report, and relevant repository instruction file.
+- Inspect the current Git branch, commit history, working tree, staged changes, and untracked files.
+- Recover the previous audit's completed work, unfinished findings, and pending regression tests.
+- Preserve all legitimate existing work.
+- Identify the actual repository structure, technologies, commands, and business requirements instead of assuming them.
+- Establish a reproducible baseline before implementing fixes.
+
+Never:
+
+- Fabricate test results, coverage, logs, screenshots, benchmarks, or compliance evidence.
+- Claim a test passed unless you executed it successfully.
+- Delete failing tests to make the suite pass.
+- Weaken assertions, skip tests, suppress errors, or manipulate coverage.
+- Modify requirements to accommodate an incorrect implementation.
+- Hard-code expected test outputs.
+- Fabricate TDD history or AI conversation records.
+- Rewrite existing Git history.
+- Commit credentials, tokens, secrets, or sensitive environment files.
+- Push, merge, deploy, or submit the assessment without my explicit approval.
+- Access unrelated Gmail, external accounts, repositories, or personal information.
+- Perform destructive operations against non-test databases.
+
+If a command fails, investigate the failure rather than hiding it.
+
+## 3. PARALLEL SPECIALIST AGENTS
+
+Use independent specialist agents where supported by the environment.
+
+Agent A — Assessment Compliance and Requirement Traceability.
+
+Agent B — Backend Architecture and API Correctness.
+
+Agent C — PostgreSQL, Transactions, Concurrency and Data Integrity.
+
+Agent D — Application Security and Adversarial Testing.
+
+Agent E — Frontend, Browser Behavior and Accessibility.
+
+Agent F — Test Quality, Mutation Testing and Hidden-Test Simulation.
+
+Agent G — Docker, CI/CD, Reliability and Deployment Readiness.
+
+Agent H — Maintainability, Code Quality and Performance.
+
+Agent I — Independent Senior Engineering and Hiring Committee Review.
+
+Initially, all specialist agents must operate in read-only audit mode.
+
+Each agent must independently inspect its assigned area and return:
+
+- Exact finding.
+- Severity.
+- File path and line number.
+- Violated requirement or invariant.
+- Reproduction procedure.
+- Expected versus actual behavior.
+- Root cause.
+- Recommended minimal fix.
+- Required regression tests.
+
+The coordinating agent must reconcile findings, eliminate duplicates, prioritize fixes, and prevent concurrent agents from modifying overlapping files.
+
+If specialist agents are unavailable, execute these audit responsibilities sequentially and disclose that limitation.
+
+## 4. COMPLETE REPOSITORY INVENTORY
+
+Create a complete inventory of every relevant repository-owned file.
+
+Inspect every line of:
+
+- Backend application source.
+- Frontend application source.
+- Database schemas and migrations.
+- Controllers, services, repositories, middleware, utilities, and validators.
+- Authentication and authorization logic.
+- Business-domain logic.
+- API contracts.
+- Unit tests.
+- Integration tests.
+- End-to-end tests.
+- Dockerfiles and Docker Compose configuration.
+- Environment configuration.
+- CI/CD workflows.
+- Build and dependency configuration.
+- Documentation and assessment deliverables.
+
+Do not waste time manually reviewing generated dependencies, node_modules, build artifacts, or binary files. Instead, verify their provenance, reproducibility, dependency integrity, and configuration.
+
+Maintain a file-review ledger showing which files were inspected and whether each file has unresolved findings.
+
+No repository-owned source file may be silently omitted.
+
+## 5. REQUIREMENT TRACEABILITY
+
+Extract every explicit requirement from the original assessment.
+
+Build a traceability matrix containing:
+
+Requirement ID | Original requirement | Implementation location | Test location | Verification evidence | Status
+
+Separate:
+
+- Mandatory assessment requirements.
+- Explicit optional requirements.
+- Reasonably inferred behavior.
+- Additional production-hardening improvements.
+
+Do not present optional improvements as mandatory assessment requirements.
+
+For every mandatory requirement, identify the implementation and at least one meaningful verification method.
+
+Investigate requirements that have implementation but no tests, tests but no implementation, incomplete implementation, contradictory documentation, or unsupported assumptions.
+
+Every mandatory requirement must be verified before recommending submission.
+
+## 6. BACKEND LINE-BY-LINE REVIEW
+
+Review the complete backend for:
+
+- Separation of concerns.
+- Correct domain boundaries.
+- Dependency direction.
+- Type safety.
+- Input validation.
+- Error propagation.
+- Exception handling.
+- Async correctness.
+- Transaction boundaries.
+- Resource lifecycle management.
+- API consistency.
+- Authentication and authorization.
+- Business-rule enforcement.
+- Maintainability.
+- Unnecessary abstractions.
+- Dead code.
+- Duplicated logic.
+- Unsafe assumptions.
+- Incorrect HTTP semantics.
+
+Inspect every endpoint independently.
+
+Verify supported methods, required fields, optional fields, malformed inputs, unsupported content types, unsupported charsets, invalid identifiers, authentication requirements, authorization boundaries, success responses, failure responses, and consistency with the documented API contract.
+
+Specifically investigate the previously reproduced defects:
+
+1. PostgreSQL unavailability causing /ready to return HTTP 500 instead of documented HTTP 503.
+2. Unsupported JSON charset incorrectly causing HTTP 500.
+
+Confirm whether they remain reproducible. If unresolved, write failing regression tests before fixing them.
+
+Use the documented API contract and appropriate HTTP semantics to determine the correct response. Do not guess.
+
+## 7. DATABASE AND BUSINESS INVARIANT AUDIT
+
+Identify and formally document the system's critical business invariants.
+
+For the ticket booking domain, investigate applicable invariants such as:
+
+- Available inventory cannot become negative.
+- Confirmed bookings cannot exceed event capacity.
+- Booking quantities must be valid.
+- A booking cannot be cancelled more than once in a way that restores inventory repeatedly.
+- Cancellation must restore the correct inventory exactly once.
+- Unauthorized users cannot modify another user's bookings.
+- Failed transactions must not leave partial state.
+- Concurrent operations must preserve inventory consistency.
+- Persisted booking and inventory state must remain consistent after application restarts.
+
+Derive the final invariant list from the actual specification and implementation.
+
+Review PostgreSQL schema constraints, foreign keys, uniqueness constraints, indexes, migrations, transaction isolation, atomic updates, row locking, rollback behavior, deadlock risks, and connection management.
+
+Do not assume that application-level validation alone protects database integrity.
+
+Inspect the actual SQL or ORM-generated behavior of critical operations.
+
+## 8. REAL CONCURRENCY AND RACE-CONDITION TESTING
+
+Execute concurrency tests against a real PostgreSQL instance using independent connections and overlapping transactions.
+
+Mocks and sequential Promise execution are not sufficient evidence of database concurrency correctness.
+
+Test applicable scenarios including:
+
+- Two buyers competing for the final ticket.
+- Ten buyers competing for five tickets.
+- One hundred concurrent buyers competing for limited inventory.
+- Simultaneous cancellation of the same booking.
+- Booking and cancellation occurring concurrently.
+- Multiple requests from the same authenticated user.
+- Concurrent event modification and booking.
+- Transaction failure after an inventory update.
+- Connection interruption during a transaction.
+- Lock contention and transaction timeout.
+- Application restart followed by retry.
+
+Use synchronization barriers or equivalent mechanisms where necessary to create genuine overlapping operations.
+
+Verify both API responses and final persisted database state.
+
+For each scenario, assert inventory conservation, valid booking counts, absence of duplicate state transitions, and appropriate failure behavior.
+
+Repeat important race-condition scenarios multiple times with recorded seeds or reproducible execution parameters.
+
+Do not claim concurrency safety merely because one execution passed.
+
+## 9. HIDDEN-TEST SIMULATION AND ADVERSARIAL TEST DESIGN
+
+Act as an independent assessment evaluator attempting to discover incorrect behavior that the existing test suite misses.
+
+You do not have access to the evaluator's actual private hidden tests. Never claim otherwise.
+
+Design an independent hidden-test simulation suite from the original specification, business invariants, public contracts, and realistic failure modes.
+
+Avoid deriving all expected results from the current implementation.
+
+Cover applicable cases involving:
+
+- Empty, missing, null, malformed, and incorrectly typed inputs.
+- Zero, negative, fractional, and extremely large quantities.
+- Integer overflow and unsafe numeric precision.
+- Invalid UUIDs or identifiers.
+- Unknown and deleted resources.
+- Duplicate requests.
+- Unexpected object properties.
+- Unicode and unusual whitespace.
+- Invalid JSON.
+- Unsupported media types and charsets.
+- Oversized request bodies.
+- Invalid dates and timestamps.
+- Time-zone boundaries.
+- Past, current, and future events.
+- Invalid state transitions.
+- Expired or malformed authentication tokens.
+- Cross-user access.
+- Concurrent operations.
+- Database unavailability.
+- Dependency failures.
+- Application restarts.
+- Pagination and sorting boundaries where supported.
+- Unexpected request ordering.
+- Repeated operations.
+
+For every simulated hidden test, record the requirement, input, expected result, actual result, and rationale.
+
+Distinguish genuine contract violations from speculative requirements.
+
+Do not add unsupported product behavior solely to satisfy invented hidden tests.
+
+## 10. MUTATION TESTING AND GRADER RELIABILITY
+
+Do not trust a green test suite without evaluating whether the tests can detect incorrect implementations.
+
+Introduce controlled, temporary mutations in an isolated worktree or disposable environment.
+
+Examples:
+
+- Remove inventory validation.
+- Reverse a capacity comparison.
+- Remove an authorization check.
+- Disable transaction protection.
+- Remove a cancellation-state guard.
+- Incorrectly restore inventory twice.
+- Replace a conditional database update with an unsafe read-modify-write.
+- Return an incorrect HTTP status.
+- Remove rollback behavior.
+- Ignore an invalid request field.
+
+Confirm that relevant tests fail for each meaningful mutation.
+
+If a mutation survives, investigate whether the tests are insufficient or the mutation is behaviorally equivalent.
+
+Strengthen the tests when a meaningful correctness defect remains undetected.
+
+Restore the original implementation after every mutation and verify that no temporary mutation survives in the final repository.
+
+Report the number of meaningful mutations attempted, detected, surviving, and excluded as equivalent or invalid.
+
+## 11. APPLICATION SECURITY REVIEW
+
+Perform an evidence-based review against applicable OWASP application and API security risks.
+
+Investigate:
+
+- Broken object-level authorization.
+- Broken function-level authorization.
+- Authentication bypass.
+- JWT signature and expiration validation.
+- Password storage and hashing.
+- SQL injection.
+- Cross-site scripting.
+- Mass assignment.
+- Sensitive information exposure.
+- Excessive data exposure.
+- CORS configuration.
+- CSRF where applicable.
+- Security headers.
+- Rate limiting.
+- Request-size limits.
+- Resource exhaustion.
+- Dependency vulnerabilities.
+- Secret leakage.
+- Error-message information disclosure.
+- Unsafe logging.
+- Environment configuration.
+- Container privileges.
+
+Execute controlled negative tests against the local application.
+
+Do not run attacks against third-party infrastructure.
+
+Distinguish confirmed exploitable vulnerabilities from theoretical risks.
+
+Review production and development dependency advisories separately.
+
+Do not blindly upgrade dependencies or use force-fix commands that introduce breaking changes.
+
+## 12. FRONTEND AND REAL BROWSER AUDIT
+
+Inspect every frontend component, page, hook, state transition, and API integration.
+
+Validate:
+
+- Loading states.
+- Empty states.
+- Error states.
+- Authentication states.
+- Booking confirmation.
+- Cancellation behavior.
+- Sold-out events.
+- Stale inventory.
+- Double-click submissions.
+- Duplicate form submissions.
+- Failed network requests.
+- Slow network responses.
+- Expired sessions.
+- Browser refresh.
+- Back and forward navigation.
+- Direct URL navigation.
+- Responsive behavior.
+- Keyboard navigation.
+- Focus management.
+- Accessible labels.
+- Form validation.
+- Error announcements.
+- Color contrast.
+- Mobile usability.
+
+Use real browser automation where supported.
+
+Test Chromium and, where available, Firefox and WebKit.
+
+Inspect browser console errors, unhandled promise rejections, failed requests, layout overflow, and inconsistent UI state.
+
+Verify that the frontend never displays a successful booking or cancellation when the backend rejected the operation.
+
+Capture genuine screenshots of important user journeys and failure states.
+
+Do not redesign an already functional interface merely for aesthetic preference.
+
+## 13. PERFORMANCE AND RESOURCE MANAGEMENT
+
+Measure actual application behavior instead of making unsupported scalability claims.
+
+Investigate:
+
+- Database query efficiency.
+- Missing or ineffective indexes.
+- N+1 queries.
+- Unnecessary database round trips.
+- Unbounded result sets.
+- Connection-pool exhaustion.
+- Excessive frontend requests.
+- Unnecessary React rendering.
+- Large bundle dependencies.
+- Memory growth.
+- Slow critical endpoints.
+- Resource contention during concurrent bookings.
+
+Use PostgreSQL EXPLAIN ANALYZE where appropriate and safe.
+
+Run controlled local load tests with documented hardware, dataset size, concurrency, and duration.
+
+Report throughput, p50, p95, p99 latency, error rates, and relevant resource observations when measurable.
+
+Do not claim production-scale capacity from laptop-based benchmarks.
+
+Fix demonstrated bottlenecks. Avoid speculative optimization.
+
+## 14. DOCKER, CI/CD AND RELIABILITY
+
+Verify the project from a clean checkout without relying on existing node_modules, stale containers, cached build artifacts, or undocumented local configuration.
+
+Validate:
+
+- Dependency installation using lockfiles.
+- Docker image builds.
+- Docker Compose startup.
+- Database initialization.
+- Migration execution.
+- Seed behavior.
+- Service health checks.
+- Readiness and liveness behavior.
+- Environment-variable validation.
+- Persistent storage.
+- Graceful shutdown.
+- Restart behavior.
+- Build reproducibility.
+- Production image configuration.
+- CI workflow commands.
+- Test isolation.
+- Documentation accuracy.
+
+Test database failure and recovery.
+
+Verify that readiness accurately reflects dependency availability and recovers when the dependency becomes healthy.
+
+Never confuse a successful local execution of CI commands with a successful hosted CI run.
+
+If hosted CI or deployment cannot be verified, explicitly report it as unverified.
+
+## 15. TEST-DRIVEN DEVELOPMENT FIX PROTOCOL
+
+For every confirmed defect:
+
+1. Document the violated requirement.
+2. Reproduce the failure.
+3. Identify the root cause.
+4. Add a meaningful regression test.
+5. Execute the regression test and demonstrate that it fails against the original implementation.
+6. Implement the smallest correct fix.
+7. Execute the regression test again.
+8. Execute relevant neighboring tests.
+9. Execute the complete test suite.
+10. Review the final diff for unintended changes.
+
+Preserve genuine red-green-refactor evidence where required by the assessment.
+
+Follow the existing Git commit and AI co-author attribution requirements.
+
+Never manufacture historical TDD evidence.
+
+Do not perform broad refactoring when a focused fix is sufficient.
+
+## 16. COMPLETE TEST EXECUTION
+
+After implementing confirmed fixes, execute every applicable repository verification command.
+
+Include:
+
+- Backend unit tests.
+- Backend integration tests.
+- Frontend unit tests.
+- Frontend component tests.
+- End-to-end browser tests.
+- Independent hidden-test simulations.
+- Concurrency tests.
+- Security regression tests.
+- Mutation checks.
+- Type checking.
+- Linting.
+- Formatting checks.
+- Production builds.
+- Database migration verification.
+- Docker smoke tests.
+- Dependency vulnerability audits.
+
+Record exact commands, exit codes, test counts, failures, skips, durations, and coverage.
+
+Investigate all skipped or flaky tests.
+
+Do not optimize for coverage percentage alone. Inspect whether critical business invariants and failure branches have meaningful assertions.
+
+A high coverage percentage with weak assertions is not acceptable evidence of correctness.
+
+## 17. INDEPENDENT SECOND-PASS REVIEW
+
+Once all fixes are complete, perform a fresh independent review.
+
+The final reviewer must not simply trust previous agent conclusions.
+
+Reinspect every changed file, critical business invariant, assessment requirement, security boundary, and concurrency mechanism.
+
+Attempt to disprove the final correctness claims.
+
+Look specifically for:
+
+- Fixes that introduced regressions.
+- Tests coupled to implementation details.
+- False-positive test results.
+- Missing negative cases.
+- Unverified documentation claims.
+- Unnecessary complexity.
+- Inconsistent API behavior.
+- Remaining submission blockers.
+
+If another defect is found, repeat the TDD fix protocol and rerun the relevant verification.
+
+## 18. ASSESSMENT SUBMISSION COMPLIANCE
+
+Reopen the original assessment instructions and verify every submission requirement individually.
+
+Check the required repository structure, README, setup instructions, Git history, test-driven development evidence, AI usage disclosure, AI co-author attribution, conversation exports, screenshots, demonstration links, deployment requirements, and submission format wherever explicitly required.
+
+Do not fabricate missing conversation exports or candidate review evidence.
+
+Identify every action that requires the candidate's manual participation.
+
+Ensure a reviewer unfamiliar with the project can clone, configure, run, test, and understand it using the documented instructions.
+
+## 19. SENIOR ENGINEERING HIRING REVIEW
+
+Evaluate the repository from the perspective of a demanding senior engineering hiring committee.
+
+Score the following dimensions from 0 to 10, supported by specific evidence:
+
+- Assessment requirement compliance.
+- Functional correctness.
+- Architecture and design judgment.
+- Backend engineering.
+- Database integrity.
+- Concurrency correctness.
+- API design.
+- Security.
+- Test effectiveness.
+- Hidden-test resilience.
+- Frontend engineering.
+- Accessibility.
+- Performance.
+- Reliability.
+- DevOps and reproducibility.
+- Maintainability.
+- Documentation.
+- TDD and Git discipline.
+- Engineering trade-offs.
+- Submission readiness.
+
+These scores are an internal engineering assessment, not an official Google hiring evaluation.
+
+Do not inflate scores.
+
+A score of 10 requires exceptional supporting evidence, not merely the absence of obvious defects.
+
+For every dimension below 9, explain the concrete deficiency, its impact, and whether it is necessary to address before submission.
+
+Do not implement unnecessary features merely to improve subjective scores.
+
+## 20. FINAL AUDIT DELIVERABLES
+
+Create or update a dedicated final-audit report directory without overwriting valuable existing evidence.
+
+Produce:
+
+- FINAL_ENGINEERING_AUDIT.md
+- REQUIREMENT_TRACEABILITY.md
+- FILE_REVIEW_LEDGER.md
+- HIDDEN_TEST_SIMULATION.md
+- CONCURRENCY_TEST_REPORT.md
+- SECURITY_AUDIT.md
+- MUTATION_TEST_REPORT.md
+- PERFORMANCE_REPORT.md
+- BROWSER_AUDIT.md
+- TEST_EXECUTION_REPORT.md
+- DEFECT_AND_FIX_LEDGER.md
+- SUBMISSION_CHECKLIST.md
+
+Use existing equivalent reports where appropriate instead of unnecessarily duplicating documentation.
+
+Every confirmed finding must include severity, source location, reproduction evidence, expected behavior, actual behavior, root cause, fix, regression test, and verification status.
+
+Every unverified claim must be explicitly marked as unverified.
+
+## 21. STRICT FINAL RELEASE GATE
+
+Do not declare the assessment ready unless:
+
+- All mandatory requirements are verified.
+- All relevant repository-owned source files have been reviewed.
+- No unresolved critical or high-severity correctness or security defects remain.
+- All mandatory test suites pass.
+- No unexplained test skips or flaky failures remain.
+- Critical business invariants survive real concurrency testing.
+- Important meaningful mutations are detected by the test suite.
+- Independent hidden-test simulations pass or have documented, justified exclusions.
+- Clean-checkout setup and Docker execution are verified.
+- Required documentation is accurate.
+- No secrets or temporary test mutations remain.
+- Required submission artifacts are present.
+- Remaining manual submission actions are explicitly identified.
+
+If any mandatory condition is unmet, return NOT READY.
+
+If all automated engineering checks pass but candidate actions remain, return ENGINEERING VERIFIED — MANUAL ACTIONS PENDING.
+
+Only return READY FOR SUBMISSION when all mandatory engineering and submission requirements have actually been satisfied.
+
+## 22. FINAL RESPONSE FORMAT
+
+After completing the audit, provide:
+
+1. Executive verdict.
+2. Repository branch and final commit SHA.
+3. Total files reviewed.
+4. Total requirements verified.
+5. Confirmed defects discovered.
+6. Defects fixed with evidence.
+7. Unresolved findings.
+8. Exact test execution results.
+9. Independent hidden-test simulation results.
+10. Real PostgreSQL concurrency results.
+11. Mutation testing results.
+12. Security findings.
+13. Coverage results.
+14. Clean-checkout and Docker verification.
+15. Senior engineering scorecard.
+16. Remaining limitations.
+17. Candidate's manual actions.
+18. Final submission readiness verdict.
+
+Include exact report paths so I can independently inspect the evidence.
+
+Do not push, merge, deploy, or submit anything.
+
+Stop after delivering the final audit report and wait for my explicit approval.
+
+BEGIN EXECUTION NOW.
+
+Do not merely explain your plan. Inspect the repository, execute the tests, reproduce defects, implement justified fixes, collect evidence, and independently verify the final result.

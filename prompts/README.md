@@ -1,6 +1,6 @@
 # Conversation archive inventory
 
-**Status — original inputs present, complete conversation records outstanding.** The Incubyte kata, pages 3–4, requires the history of every AI session, including unsuccessful approaches. `assessment.txt` is the original development request. `final-audit-request.txt` is the original audit request. Neither contains subsequent replies.
+**Status — original inputs present, complete conversation records outstanding.** The Incubyte kata, pages 3–4, requires the history of every AI session, including unsuccessful approaches. `assessment.txt` is the original development request. `final-audit-request.txt` is the original audit request. The [final engineering brief](l5-audit-request.txt) is the third original input. The three inputs contain the requests only.
 
 Collect the original user-visible sessions from the Codex client/account in which the work ran. For each row, keep the tool's native format and contents. The suggested names below assume JSONL; use the original extension for Markdown, JSON or text. Store files directly under `prompts/`. If the client provides one combined original export with the full contents of several sessions, record the covered rows here and keep it once. If it produces separate exports, include each separately. A list of agent summaries cannot substitute for their conversations.
 
@@ -19,6 +19,10 @@ Collect the original user-visible sessions from the Codex client/account in whic
 | hiring_final | codex-hiring-final.jsonl | Engineering trade-offs and candidate interview preparation | No |
 | runtime_final | codex-runtime-final.jsonl | Independent Docker, startup recovery and CI review | No |
 | backend_final | codex-backend-final.jsonl | Independent final endpoint and transaction review | No |
+| database | codex-database | SQL constraints, transaction interruption, load and query plans | No |
+| client | codex-client | Three browser engines, repeat forms, accessibility and failure screenshots | No |
+| server | codex-server | API contract simulation, request representations and mutation tests | No |
+| independent | codex-independent | Final release review and independent empty-chunk regression | No |
 
 The available agent interface and installed Codex commands offer no native user-visible export action for these completed threads. `codex archive` moves a thread into the client's archive. It does not produce a submission transcript. Internal runtime records can contain non-user-visible material. Candidate access to the original conversations is needed.
 
