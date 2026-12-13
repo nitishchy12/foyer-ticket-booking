@@ -11,10 +11,29 @@ PATTERNS = [
     (re.compile(r'(gho_[A-Za-z0-9]{20,})'), r'REDACTED_GH_TOKEN'),
 ]
 
+KEPT_EMAIL_DOMAINS = {"example.com", "example.test", "foyer.test", "anthropic.com"}
+KEPT_EMAIL_LOCAL_SUFFIXES = {"noreply", "users.noreply.github.com"}
+EMAIL_RE = re.compile(r'(?<!\\)[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+
+
+def redact_third_party_emails(line):
+    def repl(m):
+        addr = m.group(0)
+        local, _, domain = addr.rpartition("@")
+        domain_l = domain.lower()
+        if domain_l in KEPT_EMAIL_DOMAINS or addr.lower() == "nitishchy32@gmail.com":
+            return addr
+        if "noreply" in local.lower() or "noreply" in domain_l:
+            return addr
+        return "REDACTED@REDACTED"
+
+    return EMAIL_RE.sub(repl, line)
+
 def redact_line(line):
     out = line
     for pat, repl in PATTERNS:
         out = pat.sub(repl, out)
+    out = redact_third_party_emails(out)
     return out
 
 def process(src, dst):
