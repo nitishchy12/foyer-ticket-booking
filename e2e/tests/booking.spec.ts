@@ -385,3 +385,41 @@ test("mobile navigation, filters and booking work by keyboard without critical a
   await page.getByRole("link", { name: "My bookings" }).click();
   await expect(page).toHaveURL(/\/bookings$/);
 });
+
+test("rapid confirmation of one order persists a single two-ticket purchase", async ({
+  page,
+  request,
+}) => {
+  const show = shows[0];
+  const [before] = await eventInCatalog(request, show.name);
+  const { user, token } = await ownSession(
+    request,
+    "repeat-submit@example.test",
+  );
+  await signIn(page, user);
+  const card = page.getByRole("article").filter({ hasText: show.name });
+  await card.getByRole("button", { name: "Book tickets" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Ticket quantity").fill("2");
+  // Dispatch both submissions before the browser can paint the pending state.
+  await dialog.locator("form").evaluate((form: HTMLFormElement) => {
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await expect(
+    dialog.getByRole("heading", { name: "Booking confirmed" }),
+  ).toBeVisible();
+  const history = await request.get("/api/bookings/me", {
+    headers: headers(token),
+  });
+  expect(history.status()).toBe(200);
+  const bookings = await history.json();
+  expect(bookings).toHaveLength(1);
+  expect(bookings[0]).toMatchObject({
+    eventId: before.id,
+    ticketCount: 2,
+    status: "CONFIRMED",
+  });
+  const [after] = await eventInCatalog(request, show.name);
+  expect(after.seatsAvailable).toBe(before.seatsAvailable - 2);
+});
