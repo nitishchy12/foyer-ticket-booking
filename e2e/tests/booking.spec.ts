@@ -423,3 +423,25 @@ test("rapid confirmation of one order persists a single two-ticket purchase", as
   const [after] = await eventInCatalog(request, show.name);
   expect(after.seatsAvailable).toBe(before.seatsAvailable - 2);
 });
+
+test("rapid submission of one seat addition increases capacity once", async ({
+  page,
+  request,
+}) => {
+  const show = shows[0];
+  const [before] = await eventInCatalog(request, show.name);
+  await signIn(page, admin);
+  await page.getByRole("link", { name: "Manage events" }).click();
+  const card = page.getByRole("article").filter({ hasText: show.name });
+  await card.getByRole("button", { name: "Add seats" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Seats to add").fill("3");
+  await dialog.locator("form").evaluate((form: HTMLFormElement) => {
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await expect(page.getByRole("status")).toHaveText("Seats added.");
+  const [after] = await eventInCatalog(request, show.name);
+  expect(after.totalSeats).toBe(before.totalSeats + 3);
+  expect(after.seatsAvailable).toBe(before.seatsAvailable + 3);
+});
