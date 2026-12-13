@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -103,7 +103,7 @@ test("booking validates quantity, estimates cost and displays the server referen
     .fn()
     .mockImplementation(async (url: string) =>
       url.endsWith("/book")
-        ? data({ id: "booking-42", totalPrice: "24.60" }, 201)
+        ? data({ id: "booking-42", totalPrice: "24.60", event }, 201)
         : data(page([event])),
     );
   const user = visit(fetch);
@@ -218,4 +218,48 @@ test("pagination fetches the requested page and exposes first and last boundarie
   expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
   await user.click(screen.getByRole("button", { name: "Previous" }));
   expect(await screen.findByText("First event")).toBeVisible();
+});
+
+test("rapid confirmation before the next render submits a single purchase", async () => {
+  const fetch = vi
+    .fn()
+    .mockImplementation(async (url: string) =>
+      url.endsWith("/book")
+        ? data({ id: "one-booking", totalPrice: "12.30", event }, 201)
+        : data(page([event])),
+    );
+  const user = visit(fetch);
+  await user.click(await screen.findByRole("button", { name: "Book tickets" }));
+  const form = within(screen.getByRole("dialog"))
+    .getByRole("button", { name: "Confirm booking" })
+    .closest("form")!;
+  act(() => {
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  expect(await screen.findByText("Booking confirmed")).toBeVisible();
+  expect(
+    fetch.mock.calls.filter(([url]) => url.endsWith("/book")),
+  ).toHaveLength(1);
+});
+
+test("confirmation uses the purchased event name after a catalog rename", async () => {
+  let currentName = event.name;
+  const fetch = vi.fn().mockImplementation(async (url: string) => {
+    if (url.endsWith("/book")) {
+      currentName = "Renamed after purchase";
+      return data({ id: "purchased", totalPrice: "12.30", event }, 201);
+    }
+    return data(page([{ ...event, name: currentName }]));
+  });
+  const user = visit(fetch);
+  await user.click(await screen.findByRole("button", { name: "Book tickets" }));
+  await user.click(screen.getByRole("button", { name: "Confirm booking" }));
+  expect(await screen.findByText("Booking confirmed")).toBeVisible();
+  expect(
+    within(screen.getByRole("article")).getByRole("heading"),
+  ).toHaveTextContent("Renamed after purchase");
+  expect(
+    within(screen.getByRole("dialog")).getByRole("heading", { level: 3 }),
+  ).toHaveTextContent(event.name);
 });
