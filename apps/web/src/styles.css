@@ -874,7 +874,12 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+}
+.price-row strong {
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 .estimated {
   padding: 1rem 0;
@@ -886,6 +891,7 @@ dialog::backdrop {
 .stepper {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.4rem;
 }
@@ -904,6 +910,7 @@ dialog::backdrop {
   font-size: 0.82rem;
   color: var(--muted);
   margin-left: 0.5rem;
+  overflow-wrap: anywhere;
 }
 .receipt {
   display: grid;
@@ -1038,17 +1045,22 @@ dialog::backdrop {
 }
 .manage-item .eyebrow {
   margin: 0 0 0.4rem;
+  overflow-wrap: anywhere;
 }
 .manage-item .muted {
   margin-top: 0.3rem;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 .inventory {
   display: grid;
   font-size: 0.79rem;
   color: var(--muted);
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .inventory strong {
+  overflow-wrap: anywhere;
   font-size: 1.2rem;
   color: var(--ink);
 }
@@ -1088,7 +1100,7 @@ dialog::backdrop {
 }
 @media (max-width: 840px) {
   .manage-item {
-    grid-template-columns: 1fr 115px;
+    grid-template-columns: minmax(0, 1fr) 115px;
   }
   .manage-actions {
     grid-column: 1/-1;
@@ -1105,7 +1117,7 @@ dialog::backdrop {
   }
   .manage-item {
     gap: 0.8rem;
-    grid-template-columns: 1fr 75px;
+    grid-template-columns: minmax(0, 1fr) 75px;
   }
   .form-grid {
     grid-template-columns: 1fr;
