@@ -14,6 +14,12 @@ beforeAll(async () => {
   bookingId = sale.body.id;
   connection = new Client({ connectionString: process.env.DATABASE_URL });
   await connection.connect();
+  const schema =
+    new URL(process.env.DATABASE_URL).searchParams.get("schema") ?? "public";
+  await connection.query(
+    "SELECT set_config('search_path', quote_ident($1), false)",
+    [schema],
+  );
 });
 afterAll(() => connection?.end());
 
