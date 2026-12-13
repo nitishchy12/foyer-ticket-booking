@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Check, Minus, Plus, Ticket } from "lucide-react";
@@ -30,11 +30,16 @@ export function BookingDialog({
     count = Number(quantity),
     refresh = useRefresh(),
     started = useStarted(event.startsAt);
+  // Two submit events can occur before React renders the disabled button.
+  const purchaseStarted = useRef(false);
   const mutation = useMutation({
     mutationFn: () =>
       request<Booking>("/events/" + event.id + "/book", token, "POST", {
         tickets: count,
       }),
+    onError: () => {
+      purchaseStarted.current = false;
+    },
     onSettled: refresh,
   });
   const valid =
@@ -54,7 +59,7 @@ export function BookingDialog({
           <div className="success-icon">
             <Check />
           </div>
-          <h3>{event.name}</h3>
+          <h3>{mutation.data.event.name}</h3>
           <dl className="receipt">
             <dt>Booking reference</dt>
             <dd>{mutation.data.id}</dd>
@@ -70,7 +75,9 @@ export function BookingDialog({
           className="stack"
           onSubmit={(e) => {
             e.preventDefault();
-            if (valid && !mutation.isPending) mutation.mutate();
+            if (!valid || mutation.isPending || purchaseStarted.current) return;
+            purchaseStarted.current = true;
+            mutation.mutate();
           }}
         >
           <h3>{event.name}</h3>
