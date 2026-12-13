@@ -32,10 +32,29 @@ export function Dialog({
         previous.focus();
     };
   }, []);
+  function trapFocus(e: React.KeyboardEvent<HTMLDialogElement>) {
+    if (e.key !== "Tab") return;
+    const focusable = Array.from(
+      ref.current!.querySelectorAll<HTMLElement>(
+        'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => !el.hasAttribute("disabled"));
+    if (focusable.length === 0) return;
+    const first = focusable[0],
+      last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      onKeyDown={trapFocus}
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) onClose();
