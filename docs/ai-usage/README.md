@@ -51,7 +51,7 @@ This only catches the specific credential shapes known to appear in this project
 1. Open each file in [conversations/](conversations/) and confirm it is genuine and complete. Delete any that turn out to be unrelated or duplicated.
 2. Re-run or spot-check the redaction scan yourself (`python3 docs/ai-usage/redact-conversation-exports.py <src> <dst>` reproduces it) and look for anything the patterns above wouldn't catch.
 3. Replace the "what the timestamps suggest" guess above with the real correspondence to named workstreams, if you can tell them apart, or remove that framing if you can't.
-4. Add your own personal review and reflection — this is still outstanding and only you can write it. [Personal review checklist](../docs/personal-review-checklist.md)
-5. After you're satisfied, re-verify with `git ls-tree -r --name-only HEAD docs/ai-usage` and follow the [submission procedure](../reports/submission-readiness.md).
+4. Add your own personal review and reflection — this is still outstanding and only you can write it. [Personal review checklist](../personal-review-checklist.md)
+5. After you're satisfied, re-verify with `git ls-tree -r --name-only HEAD docs/ai-usage` and follow the [submission procedure](../../reports/submission-readiness.md).
 
 No personal review or reflection has been signed on the candidate's behalf.

@@ -126,12 +126,12 @@ Cancellation reads the immutable parent ID, acquires the same event lock, reread
 
 For the audit narrative and scorecard, see [reports/README.md](reports/README.md), which indexes two audit generations: the original pass in [reports/](reports/) and the resumed, more complete pass in [reports/final-audit/](reports/final-audit/). The figures below are the latest run, against the current `product-refinement` HEAD.
 
-On December 13, 2026, all 99 backend tests, 31 frontend tests, 11 Chromium journeys and 42 independent PostgreSQL audit cases (contention, recovery, ledger reconciliation, functional contract) passed. The five-seat contention test persisted exactly five bookings and returned five conflicts across ten simultaneous buyers. A production Docker Compose build, boot and register-then-restart smoke test also passed, with data confirmed to survive the API container restart.
+On December 13, 2026, all 99 backend tests, 33 frontend tests, 11 Chromium Playwright journeys (+ 3 E2E database-target guard tests) and 42 independent PostgreSQL audit cases (contention, recovery, ledger reconciliation, functional contract) passed. The five-seat contention test persisted exactly five bookings and returned five conflicts across ten simultaneous buyers. Hosted GitHub Actions CI (`Verify ticket booking`) also passed on both `main` and `product-refinement` at `e7ac21d`. Lighthouse desktop/mobile measurements were not executed (`lighthouse` CLI is not installed locally), and `POST /api/events/:id/book` intentionally relies on PostgreSQL `SELECT ... FOR UPDATE` + `GET /api/bookings/me` reconciliation + tab-scoped `sessionStorage` acknowledgement recovery rather than a server-side `Idempotency-Key`.
 
 | Suite | Statements | Lines | Branches |
 |---|---:|---:|---:|
 | Backend | 94.18% | 94.49% | 91.66% |
-| Frontend | 94.84% | 95.36% | 95.02% |
+| Frontend | 94.76% | 95.26% | 94.65% |
 
 [Verification report](reports/summary.md) · [Concurrency results](reports/concurrency.md)
 
@@ -151,7 +151,7 @@ npm ci --prefix e2e
 node e2e/compose-smoke.mjs --browser
 ```
 
-The CI workflow runs on pushes and pull requests, creates disposable databases, runs the quality checks, exercises the browser, and uploads reports. A hosted Actions run requires a push. Live hosting requires an approved provider and persistent database. For a deployment, configure HTTPS at ingress, a restricted origin, runtime secrets, database backups and readiness checks. Apply the committed migration and verify attendee and admin journeys before sharing a URL. [Workflow](.github/workflows/) · [Measured results and limitations](reports/summary.md) · [Traceability matrix](docs/requirements-traceability.md)
+The CI workflow runs on pushes and pull requests, creates disposable databases, runs the quality checks, exercises the browser, runs `compose-smoke.mjs --browser`, and uploads reports. Hosted CI passed on both `main` and `product-refinement`. Live hosting requires an approved provider and persistent database. For a deployment, configure HTTPS at ingress, a restricted origin, runtime secrets, database backups and readiness checks. Apply the committed migration and verify attendee and admin journeys before sharing a URL. [Workflow](.github/workflows/) · [Measured results and limitations](reports/summary.md) · [Traceability matrix](docs/requirements-traceability.md)
 
 ## TDD evidence
 
@@ -163,15 +163,15 @@ Tests ran against absent behavior before its implementation on the assessment br
 
 [Administrator dashboard](docs/screenshots/admin.png) · [Create event](docs/screenshots/create-event.png) · [Edit event](docs/screenshots/update-event.png) · [Add seats](docs/screenshots/add-seats.png) · [Mobile catalog](docs/screenshots/mobile-discovery.png) · [Mobile booking](docs/screenshots/mobile-booking.png)
 
-From the December 13, 2026 Claude Code session: [Desktop discovery](docs/screenshots/discover-1440.png) · [390px discovery](docs/screenshots/discover-390.png) · [390px booking dialog](docs/screenshots/booking-dialog-390.png) · [390px confirmation](docs/screenshots/booking-success-390.png) · [390px bookings history](docs/screenshots/history-390.png) · [Desktop login](docs/screenshots/login-1440.png)
+Additional application screenshots: [Desktop discovery](docs/screenshots/discover-1440.png) · [390px discovery](docs/screenshots/discover-390.png) · [390px booking dialog](docs/screenshots/booking-dialog-390.png) · [390px confirmation](docs/screenshots/booking-success-390.png) · [390px bookings history](docs/screenshots/history-390.png) · [Desktop login](docs/screenshots/login-1440.png)
 
 ## My AI Usage
 
-Nitish supplied the assessment requirements, tooling and working rules; two AI coding tools, Codex and Claude Code, did the implementation, testing and verification work under his direction, and are identified by name in every AI-assisted commit's body and co-author trailer. Codex built the original application (API, database, catalog and booking logic, the SPA, and the first several audit rounds) across December 11–13. A later Claude Code session on December 13 resumed the branch, found and fixed three real defects (an ambiguous-checkout UI bug that could let a committed purchase look re-submittable, lost catalog search state on Back/reload, and a race where a slow sign-in response could overwrite a newer session), re-verified the existing database and security audits, and ran a Docker Compose and mutation-testing pass — commits `f0c6443` through `69ce57a`.
+I supplied the assessment requirements, tooling and working rules; two AI coding tools, Codex and Claude Code, did the implementation, testing and verification work under my direction, and are identified by name in every AI-assisted commit's body and co-author trailer. Codex built the original application (API, database, catalog and booking logic, the SPA, and the first several audit rounds) across December 11–13. A later Claude Code session on December 13 resumed the branch, found and fixed three real defects (an ambiguous-checkout UI bug that could let a committed purchase look re-submittable, lost catalog search state on Back/reload, and a race where a slow sign-in response could overwrite a newer session), re-verified the existing database and security audits, and ran a Docker Compose and mutation-testing pass — commits `f0c6443` through `69ce57a`.
 
 The clearest example of why generated code still needs real verification: a purchase for 999,999,999 tickets at ₹9,999,999,999.99 returned HTTP 500 because the price calculation lost one paisa before insertion. Commit `b594944` records the failing request; `11537c0` fixes it with exact-precision arithmetic.
 
-**Outstanding, candidate-only:** Nitish's personal code review, his own reflection on the transaction/pricing/checkout-recovery decisions, and confirmation that the archived AI conversation records are genuine and complete. [AI usage archive](docs/ai-usage/) · [Personal review checklist](docs/personal-review-checklist.md)
+**Outstanding, candidate-only:** my personal code review, my own reflection on the transaction/pricing/checkout-recovery decisions, and confirmation that the archived AI conversation records are genuine and complete. [AI usage archive](docs/ai-usage/) · [Personal review checklist](docs/personal-review-checklist.md)
 
 ## Troubleshooting
 
@@ -187,7 +187,7 @@ The clearest example of why generated code still needs real verification: a purc
 After adding the original conversation exports, recording your own review and committing those changes on main, create the assessment bundle from the repository root. These commands include Git history, verify the archive and restore it into a temporary checkout.
 
 ```bash
-git bundle create Nitish-Kumar-Choudhary.bundle --all
+git bundle create Nitish-Kumar-Choudhary.bundle main
 git bundle verify Nitish-Kumar-Choudhary.bundle
 restored=$(mktemp -d)
 git clone --branch main Nitish-Kumar-Choudhary.bundle "$restored/foyer"
@@ -195,4 +195,4 @@ git -C "$restored/foyer" fsck --full
 git -C "$restored/foyer" ls-tree --name-only HEAD docs apps reports
 ```
 
-The alternative is a public GitHub repository after candidate approval and an export privacy review. Hosted CI and an Internet-facing deployment have no recorded run or URL.
+The privacy-verified Git bundle (`Nitish-Kumar-Choudhary.bundle`) is the primary submission artifact because GitHub retains historical unreachable commit `b57e82a` on the private remote; keep the original GitHub repository private.
