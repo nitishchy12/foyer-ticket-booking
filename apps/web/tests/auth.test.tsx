@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { test, expect, vi } from "vitest";
 import App from "../src/App";
+import { readSession } from "../src/lib/api";
 function visit(path: string) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
@@ -128,3 +129,38 @@ test.each(["login", "register"])(
     expect(fetch).toHaveBeenCalledTimes(2);
   },
 );
+
+test("a sign-in response arriving after registration cannot replace the new account", async () => {
+  let release!: (reply: Response) => void;
+  const pendingSignIn = new Promise<Response>((resolve) => {
+    release = resolve;
+  });
+  const account = (id: string) => ({
+    token: id + "-token",
+    user: { id, name: id, email: id + "@example.test", role: "USER" },
+  });
+  const fetch = vi.fn(async (url: string) => {
+    if (url.endsWith("/login")) return pendingSignIn;
+    if (url.endsWith("/register")) return Response.json(account("new"));
+    return Response.json({ items: [], total: 0, page: 1, pageSize: 9 });
+  });
+  vi.stubGlobal("fetch", fetch);
+  visit("/login");
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText("Email"), "old@example.test");
+  await user.type(screen.getByLabelText("Password"), "sample-password");
+  await user.click(screen.getByRole("button", { name: "Sign in" }));
+  await user.click(screen.getByRole("link", { name: "Create an account" }));
+  await user.type(
+    screen.getByLabelText("Name", { exact: true }),
+    "New attendee",
+  );
+  await user.type(screen.getByLabelText("Email"), "new@example.test");
+  await user.type(screen.getByLabelText("Password"), "sample-password");
+  await user.click(screen.getByRole("button", { name: "Create account" }));
+  expect(
+    await screen.findByRole("heading", { name: "Discover events" }),
+  ).toBeVisible();
+  await act(async () => release(Response.json(account("old"))));
+  expect(readSession()?.user.id).toBe("new");
+});

@@ -445,3 +445,100 @@ test("rapid submission of one seat addition increases capacity once", async ({
   expect(after.totalSeats).toBe(before.totalSeats + 3);
   expect(after.seatsAvailable).toBe(before.seatsAvailable + 3);
 });
+
+test("a lost purchase acknowledgement survives reload and leads to the committed receipt", async ({
+  page,
+  request,
+}) => {
+  const show = shows[0];
+  const { user, token } = await ownSession(
+    request,
+    "lost-receipt@example.test",
+  );
+  const [before] = await eventInCatalog(request, show.name);
+  await signIn(page, user);
+  const card = page.getByRole("article").filter({ hasText: show.name });
+  const dialog = page.getByRole("dialog");
+  // Let the real server finish and commit before dropping its reply to the tab.
+  let writes = 0;
+  let reference = "";
+  await page.route("**/api/events/*/book", async (route) => {
+    writes++;
+    const reply = await route.fetch();
+    expect(reply.status()).toBe(201);
+    reference = (await reply.json()).id;
+    await route.abort("connectionreset");
+  });
+  await card.getByRole("button", { name: "Book tickets" }).click();
+  await dialog.getByRole("button", { name: "Confirm booking" }).click();
+  await expect(dialog.getByRole("alert")).toContainText(/check your bookings/i);
+  await expect(
+    dialog.getByRole("button", { name: "Confirm booking" }),
+  ).toHaveCount(0);
+  await page.reload();
+  await card.getByRole("button", { name: "Book tickets" }).click();
+  await expect(
+    dialog.getByRole("button", { name: "Confirm booking" }),
+  ).toHaveCount(0);
+  let historyUnavailable = true;
+  await page.route("**/api/bookings/me", (route) =>
+    historyUnavailable
+      ? route.fulfill({
+          status: 503,
+          json: { error: { message: "History unavailable" } },
+        })
+      : route.continue(),
+  );
+  await dialog.getByRole("link", { name: "Check my bookings" }).click();
+  await expect(page.getByRole("alert")).toHaveText("History unavailable");
+  await page.goBack();
+  await card.getByRole("button", { name: "Book tickets" }).click();
+  await expect(
+    dialog.getByRole("button", { name: "Confirm booking" }),
+  ).toHaveCount(0);
+  historyUnavailable = false;
+  await dialog.getByRole("link", { name: "Check my bookings" }).click();
+  await expect(page.getByText(reference, { exact: true })).toBeVisible();
+  expect(writes).toBe(1);
+  const history = await request.get("/api/bookings/me", {
+    headers: headers(token),
+  });
+  expect((await history.json()).map((b: { id: string }) => b.id)).toEqual([
+    reference,
+  ]);
+  expect((await eventInCatalog(request, show.name))[0].seatsAvailable).toBe(
+    before.seatsAvailable - 1,
+  );
+  await page.goBack();
+  await card.getByRole("button", { name: "Book tickets" }).click();
+  await expect(
+    dialog.getByRole("button", { name: "Confirm booking" }),
+  ).toBeEnabled();
+});
+
+test("browser Back and reload restore the applied discovery search and editable filters", async ({
+  page,
+  request,
+}) => {
+  const { user } = await ownSession(request, "catalog-history@example.test");
+  await signIn(page, user);
+  await page.getByLabel("Event name").fill("Lantern");
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByLabel("Venue").fill("Lakeside");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.getByRole("link", { name: "My bookings" }).click();
+  await expect(
+    page.getByRole("heading", { name: "My bookings", exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel("Event name")).toHaveValue("Lantern");
+  await expect(page.getByLabel("Venue")).toHaveValue("Lakeside");
+  await page.reload();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { name: shows[0].name }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Clear all filters" }).click();
+  await expect(page.getByRole("article")).toHaveCount(shows.length);
+});

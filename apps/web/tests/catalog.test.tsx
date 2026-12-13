@@ -263,3 +263,51 @@ test("confirmation uses the purchased event name after a catalog rename", async 
     within(screen.getByRole("dialog")).getByRole("heading", { level: 3 }),
   ).toHaveTextContent(event.name);
 });
+
+test.each(["gateway", "interrupted body"])(
+  "an uncertain %s response offers history recovery without a repeat purchase",
+  async (failure) => {
+    const fetch = vi.fn(async (url: string) => {
+      if (!url.endsWith("/book")) return data(page([event]));
+      return failure === "gateway"
+        ? new Response(null, { status: 504 })
+        : new Response("{", { status: 201 });
+    });
+    const user = visit(fetch);
+    await user.click(
+      await screen.findByRole("button", { name: "Book tickets" }),
+    );
+    const dialog = within(screen.getByRole("dialog"));
+    await user.click(dialog.getByRole("button", { name: "Confirm booking" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent(
+      /check your bookings/i,
+    );
+    expect(
+      dialog.queryByRole("button", { name: "Confirm booking" }),
+    ).toBeNull();
+    expect(
+      dialog.getByRole("link", { name: "Check my bookings" }),
+    ).toHaveAttribute("href", "/bookings");
+    expect(
+      fetch.mock.calls.filter(([url]) => url.endsWith("/book")),
+    ).toHaveLength(1);
+  },
+);
+
+test("a discovery URL restores both the filter and the results page", async () => {
+  const fetch = vi.fn(async (url: string) => {
+    const query = new URL(url, "https://fixture.test").searchParams;
+    const requestedPage = Number(query.get("page"));
+    return data({
+      items: [{ ...event, name: "Result on page " + requestedPage }],
+      total: 12,
+      pageSize: 9,
+      page: requestedPage,
+    });
+  });
+  visit(fetch, "/events?name=Waves&page=2");
+  expect(await screen.findByText("Result on page 2")).toBeVisible();
+  expect(screen.getByLabelText("Event name")).toHaveValue("Waves");
+  expect(screen.getByText("Page 2 of 2")).toBeVisible();
+  expect(fetch.mock.calls[0][0]).toContain("name=Waves");
+});
