@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Ticket } from "lucide-react";
@@ -75,6 +75,7 @@ export function History({ token }: { token: string }) {
   const current = result.data?.find((b) => b.id === target?.id);
   const started = useStarted(current?.eventStartsAt);
   const eligible = current?.status === "CONFIRMED" && !started;
+  const cancelling = useRef(false);
   const cancel = useMutation({
     mutationFn: (id: string) =>
       request<Booking>("/bookings/" + id + "/cancel", token, "POST"),
@@ -84,6 +85,9 @@ export function History({ token }: { token: string }) {
       setNotice(
         "Booking cancelled. Your tickets have been returned to the event.",
       );
+    },
+    onSettled: () => {
+      cancelling.current = false;
     },
     onError: () => refresh(),
   });
@@ -166,7 +170,11 @@ export function History({ token }: { token: string }) {
               <button
                 className="danger"
                 disabled={cancel.isPending || !eligible}
-                onClick={() => cancel.mutate(target.id)}
+                onClick={() => {
+                  if (cancelling.current) return;
+                  cancelling.current = true;
+                  cancel.mutate(target.id);
+                }}
               >
                 {cancel.isPending ? "Cancelling…" : "Confirm cancellation"}
               </button>

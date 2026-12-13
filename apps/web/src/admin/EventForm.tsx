@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -72,6 +73,7 @@ export function EventForm({
       seatsAvailable: "",
     },
   });
+  const saving = useRef(false);
   const save = useMutation({
     mutationFn: async (values: z.infer<typeof schema>) => {
       const { seatsAvailable, ...details } = values;
@@ -93,6 +95,9 @@ export function EventForm({
         body,
       );
     },
+    onError: () => {
+      saving.current = false;
+    },
     onSuccess: async () => {
       await refresh();
       done(event ? "Event updated." : "Event created.");
@@ -112,7 +117,11 @@ export function EventForm({
       <form
         className="stack"
         noValidate
-        onSubmit={handleSubmit((values) => save.mutate(values))}
+        onSubmit={handleSubmit((values) => {
+          if (saving.current) return;
+          saving.current = true;
+          save.mutate(values);
+        })}
       >
         <div className="form-grid">
           {fields.map(([key, label, type]) => (
