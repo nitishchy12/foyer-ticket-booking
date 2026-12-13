@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Ticket } from "lucide-react";
@@ -12,6 +12,7 @@ import {
   useStarted,
 } from "../components/Shared";
 import { money, request, when, type Booking } from "../lib/api";
+import { pendingPurchaseKeys } from "./purchaseReview";
 function Reservation({
   booking,
   onCancel,
@@ -64,7 +65,7 @@ function Reservation({
     </article>
   );
 }
-export function History({ token }: { token: string }) {
+export function History({ token, userId }: { token: string; userId: string }) {
   const [target, setTarget] = useState<Booking | null>(null),
     [notice, setNotice] = useState(""),
     refresh = useRefresh();
@@ -72,6 +73,10 @@ export function History({ token }: { token: string }) {
     queryKey: ["bookings"],
     queryFn: () => request<Booking[]>("/bookings/me", token),
   });
+  useEffect(() => {
+    if (result.isSuccess)
+      for (const key of pendingPurchaseKeys(userId)) sessionStorage.removeItem(key);
+  }, [result.isSuccess, userId]);
   const current = result.data?.find((b) => b.id === target?.id);
   const started = useStarted(current?.eventStartsAt);
   const eligible = current?.status === "CONFIRMED" && !started;

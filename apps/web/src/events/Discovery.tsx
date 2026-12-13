@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { pendingPurchaseKeys } from "../bookings/purchaseReview";
 import { ArrowUpRight, Ticket } from "lucide-react";
 import {
   Empty,
@@ -11,7 +13,7 @@ import {
 import { money, type CatalogEvent } from "../lib/api";
 import { BookingDialog } from "./BookingDialog";
 import { FilterForm } from "./Filters";
-import { blankFilters, useCatalog } from "./catalog";
+import { blankFilters, useCatalog, type Filters } from "./catalog";
 function EventCard({
   event,
   onBook,
@@ -58,10 +60,24 @@ function EventCard({
     </article>
   );
 }
-export function Discovery({ token }: { token: string }) {
-  const [filters, setFilters] = useState(blankFilters),
-    [page, setPage] = useState(1),
-    [selected, setSelected] = useState<CatalogEvent | null>(null);
+export function Discovery({ token, userId }: { token: string; userId: string }) {
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => {
+    const restored = { ...blankFilters };
+    for (const key of Object.keys(restored) as (keyof Filters)[])
+      restored[key] = params.get(key)?.trim() || "";
+    return restored;
+  }, [params]);
+  const requested = Number(params.get("page"));
+  const page = Number.isSafeInteger(requested) && requested > 0 && requested <= 1_000_000 ? requested : 1;
+  const [selected, setSelected] = useState<CatalogEvent | null>(null);
+  function show(next: Filters, nextPage: number) {
+    const search = new URLSearchParams();
+    for (const [key, value] of Object.entries(next))
+      if (value.trim()) search.set(key, value.trim());
+    if (nextPage > 1) search.set("page", String(nextPage));
+    setParams(search);
+  }
   const result = useCatalog(token, page, filters),
     items = result.data?.items || [],
     filtered = Object.values(filters).some(Boolean);
@@ -87,12 +103,12 @@ export function Discovery({ token }: { token: string }) {
           </div>
         </div>
       </section>
-      <FilterForm
-        apply={(next) => {
-          setPage(1);
-          setFilters(next);
-        }}
-      />
+      {!selected && pendingPurchaseKeys(userId).length > 0 && (
+        <p className="notice" role="status">
+          A recent purchase needs checking. <Link to="/bookings">Check my bookings</Link>
+        </p>
+      )}
+      <FilterForm applied={filters} apply={(next) => show(next, 1)} />
       <div className="section-title">
         <h2>{filtered ? "Search results" : "Upcoming events"}</h2>
         {result.data && (
@@ -126,11 +142,12 @@ export function Discovery({ token }: { token: string }) {
           page={page}
           total={result.data.total}
           size={result.data.pageSize}
-          change={setPage}
+          change={(nextPage) => show(filters, nextPage)}
         />
       )}
       {selected && (
         <BookingDialog
+          userId={userId}
           token={token}
           event={fresh || selected}
           available={!!fresh}

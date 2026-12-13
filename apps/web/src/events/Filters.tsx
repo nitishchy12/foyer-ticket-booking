@@ -2,15 +2,16 @@ import { useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { categories } from "../lib/api";
 import { blankFilters, type Filters } from "./catalog";
-export function FilterForm({ apply }: { apply: (filters: Filters) => void }) {
-  const [filters, setFilters] = useState(blankFilters),
-    [open, setOpen] = useState(false),
+export function FilterForm({ applied, apply }: { applied: Filters; apply: (filters: Filters) => void }) {
+  const [draft, setDraft] = useState<{ source: Filters; values: Filters } | null>(null);
+  const filters = draft?.source === applied ? draft.values : applied;
+  const [open, setOpen] = useState(() => Object.entries(applied).some(([key, value]) => key !== "name" && value)),
     [error, setError] = useState("");
   function field(key: keyof Filters) {
     return {
       value: filters[key],
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-        setFilters({ ...filters, [key]: e.target.value }),
+        setDraft({ source: applied, values: { ...filters, [key]: e.target.value } }),
     };
   }
   return (
@@ -32,7 +33,8 @@ export function FilterForm({ apply }: { apply: (filters: Filters) => void }) {
           return;
         }
         setError("");
-        apply({ ...filters });
+        setDraft(null);
+        apply(filters);
       }}
     >
       <div className="filter-bar">
@@ -98,7 +100,7 @@ export function FilterForm({ apply }: { apply: (filters: Filters) => void }) {
           type="button"
           onClick={() => {
             setError("");
-            setFilters(blankFilters);
+            setDraft(null);
             apply(blankFilters);
           }}
         >

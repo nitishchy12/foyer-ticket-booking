@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -29,6 +29,11 @@ export function AuthPage({
 }) {
   const location = useLocation();
   const submitting = useRef(false);
+  const active = useRef(false);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const [visible, setVisible] = useState(false);
   const schema = z.object({
     name: registering
@@ -53,18 +58,17 @@ export function AuthPage({
       const payload = registering
         ? values
         : { email: values.email, password: values.password };
-      onSuccess(
-        sessionSchema.parse(
+      const session = sessionSchema.parse(
           await request(
             "/auth/" + (registering ? "register" : "login"),
             undefined,
             "POST",
             payload,
           ),
-        ),
       );
+      if (active.current) onSuccess(session);
     } catch (err) {
-      setError("root", { message: (err as Error).message });
+      if (active.current) setError("root", { message: (err as Error).message });
     }
   }
   return (

@@ -10,19 +10,23 @@ import {
 } from "../components/Shared";
 import {
   estimate,
+  isUncertainOutcome,
   money,
   request,
   type Booking,
   type CatalogEvent,
 } from "../lib/api";
+import { purchaseReviewKey } from "../bookings/purchaseReview";
 export function BookingDialog({
   event,
   token,
+  userId,
   onClose,
   available,
 }: {
   event: CatalogEvent;
   token: string;
+  userId: string;
   onClose: () => void;
   available: boolean;
 }) {
@@ -30,15 +34,29 @@ export function BookingDialog({
     count = Number(quantity),
     refresh = useRefresh(),
     started = useStarted(event.startsAt);
+  const reviewKey = purchaseReviewKey(userId, event.id);
   // Two submit events can occur before React renders the disabled button.
   const purchaseStarted = useRef(false);
+  const [uncertain, setUncertain] = useState(
+    () => sessionStorage.getItem(reviewKey) !== null,
+  );
   const mutation = useMutation({
-    mutationFn: () =>
-      request<Booking>("/events/" + event.id + "/book", token, "POST", {
+    mutationFn: () => {
+      sessionStorage.setItem(reviewKey, "1");
+      return request<Booking>("/events/" + event.id + "/book", token, "POST", {
         tickets: count,
-      }),
-    onError: () => {
-      purchaseStarted.current = false;
+      });
+    },
+    onSuccess: () => {
+      sessionStorage.removeItem(reviewKey);
+    },
+    onError: (error) => {
+      if (isUncertainOutcome(error)) {
+        setUncertain(true);
+      } else {
+        sessionStorage.removeItem(reviewKey);
+        purchaseStarted.current = false;
+      }
     },
     onSettled: refresh,
   });
@@ -54,7 +72,17 @@ export function BookingDialog({
       busy={mutation.isPending}
       onClose={onClose}
     >
-      {mutation.data ? (
+      {uncertain && !mutation.data ? (
+        <div className="stack">
+          <p role="alert" className="error">
+            We could not confirm your booking reached us. Check your bookings
+            to see if it went through before trying again.
+          </p>
+          <Link className="primary link-btn" to="/bookings" onClick={onClose}>
+            Check my bookings
+          </Link>
+        </div>
+      ) : mutation.data ? (
         <div className="stack">
           <div className="success-icon">
             <Check />
