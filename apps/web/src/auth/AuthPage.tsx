@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,6 +28,7 @@ export function AuthPage({
   expired: boolean;
 }) {
   const location = useLocation();
+  const submitting = useRef(false);
   const [visible, setVisible] = useState(false);
   const schema = z.object({
     name: registering
@@ -100,7 +101,19 @@ export function AuthPage({
               Your session expired. Please sign in again.
             </p>
           )}
-          <form onSubmit={handleSubmit(submit)} noValidate>
+          <form
+            noValidate
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (submitting.current) return;
+              submitting.current = true;
+              try {
+                await handleSubmit(submit)(event);
+              } finally {
+                submitting.current = false;
+              }
+            }}
+          >
             {registering && (
               <div className="field">
                 <label htmlFor="name">Name</label>
