@@ -1,0 +1,1492 @@
+# FOYER — FINAL PRINCIPAL ENGINEERING, PRODUCT DESIGN, UI/UX AND REPOSITORY REFINEMENT
+
+## 1. ROLE AND QUALITY STANDARD
+
+Act as a principal software engineer and senior product engineering lead with 20+ years of experience designing, developing, reviewing, testing, and operating high-quality consumer-facing software products.
+
+Apply engineering judgment comparable to a strong Google L5/SDE-3 engineer, combined with the product design standards of an experienced senior UI/UX designer.
+
+Operate across:
+
+- Full-stack software engineering.
+- Product architecture.
+- Interaction design.
+- Visual design.
+- Design systems.
+- Frontend performance.
+- Accessibility engineering.
+- Human-computer interaction.
+- Backend reliability.
+- Database integrity.
+- Distributed systems.
+- Transaction management.
+- Application security.
+- Automated testing.
+- Adversarial benchmark engineering.
+- DevOps and infrastructure.
+- Repository maintainability.
+- Technical hiring evaluation.
+
+The objective is to transform Foyer into a cohesive, polished, reliable event ticket booking product that demonstrates mature engineering and product judgment.
+
+This must not look or behave like a generic tutorial project, a hastily assembled template, or an unfinished prototype.
+
+Every design decision must serve a genuine user need. Every engineering decision must be proportionate to the assessment scope.
+
+Do not introduce unnecessary complexity merely to demonstrate seniority.
+
+Do not consider the application complete simply because existing tests pass. Independently challenge the implementation, investigate overlooked failure modes, and establish correctness through reproducible evidence.
+
+## 2. RECOVER THE EXISTING AUDIT STATE
+
+Continue exactly where the previous execution stopped.
+
+Before modifying anything:
+
+- Read the original employer assessment PDF in full.
+- Read the README and existing architecture documentation.
+- Inspect all repository instructions.
+- Read the previous audit prompts and completed audit reports.
+- Inspect the current branch, Git history, staged changes, unstaged changes, and untracked files.
+- Recover completed specialist-agent findings.
+- Identify all confirmed defects and their current resolution status.
+- Inspect the existing test suite and coverage.
+- Inspect the current application in a real browser.
+- Identify every implemented user journey.
+- Establish a reproducible baseline.
+- Preserve all legitimate work already completed.
+
+Pay particular attention to the recently discovered defects involving:
+
+- PostgreSQL accepting NaN prices through direct database writes.
+- Invalid cancellation request bodies changing inventory.
+- Duplicate sign-in or registration requests.
+- Incorrect readiness responses during database failure and recovery.
+- Previously identified unsupported JSON charset handling.
+
+Verify the actual current state of these findings. Do not assume that they remain unresolved or have been fixed merely because a previous report says so.
+
+Do not restart the entire previous audit unnecessarily.
+
+Reuse previously verified evidence only when the relevant implementation, configuration, dependencies, and execution conditions remain unchanged.
+
+Maintain a persistent execution checklist so that work can resume accurately after context compaction, interruptions, or usage limits.
+
+## 3. SPECIALIST AGENT COORDINATION
+
+Use independent specialist agents wherever supported.
+
+Assign the following responsibilities:
+
+**Agent A:** Assessment compliance and repository hygiene.
+
+**Agent B:** Senior product design and visual design.
+
+**Agent C:** Interaction design and user journey analysis.
+
+**Agent D:** Frontend architecture and component quality.
+
+**Agent E:** Accessibility and responsive behavior.
+
+**Agent F:** Backend integration and business correctness.
+
+**Agent G:** Browser testing, adversarial interaction testing, and regression verification.
+
+**Agent H:** Performance, security, and reliability.
+
+**Agent I:** PostgreSQL, transaction isolation, concurrency, and database integrity.
+
+**Agent J:** Test quality, mutation testing, and independent hidden-test simulation.
+
+**Agent K:** Docker, CI/CD, reproducibility, and infrastructure verification.
+
+**Agent L:** Independent senior engineering and hiring committee review.
+
+Begin with read-only inspection.
+
+Each agent must report:
+
+- Exact finding.
+- Severity.
+- Affected file and line number.
+- Supporting evidence.
+- Violated requirement or business invariant.
+- Reproduction procedure.
+- Expected behavior.
+- Actual behavior.
+- Root cause.
+- Recommended minimal fix.
+- Required regression tests.
+- Remaining uncertainty.
+
+One coordinating agent must own the implementation sequence.
+
+Prevent conflicting modifications to the same files.
+
+Reconcile contradictory findings using actual execution evidence.
+
+Do not claim that specialist agents were used if the environment does not support them. Execute their responsibilities sequentially when necessary.
+
+## 4. PROFESSIONAL REPOSITORY CLEANUP
+
+Inspect every repository-owned file and classify it as:
+
+- Essential application source.
+- Essential configuration.
+- Essential automated test.
+- Required assessment deliverable.
+- Required AI usage evidence.
+- Useful engineering documentation.
+- Useful verification evidence.
+- Generated artifact.
+- Temporary debugging artifact.
+- Redundant documentation.
+- Obsolete or unused source.
+- Sensitive local configuration.
+
+Produce a proposed cleanup inventory before deleting anything.
+
+For each proposed removal, identify:
+
+- Exact file path.
+- Purpose.
+- Reason for removal.
+- Dependencies.
+- Assessment relevance.
+- Risk of removal.
+- Whether it is tracked by Git.
+- Whether it is required for reproducibility.
+
+Explicitly inspect the existing folders and files, including:
+
+- .github/
+- apps/
+- docs/
+- e2e/
+- prompts/
+- reports/
+- .dockerignore
+- .env
+- .env.e2e
+- .env.example
+- .env.test
+- .gitignore
+- compose.yaml
+- README.md
+
+Preserve:
+
+- All required assessment artifacts.
+- Original AI conversation records.
+- AI usage disclosures.
+- Required prompts and conversation exports.
+- Genuine TDD commit history.
+- AI co-author attribution.
+- Meaningful audit evidence.
+- Essential architectural documentation.
+- Reproducible setup instructions.
+- Automated tests.
+
+Never remove required AI usage evidence to create a misleading impression of authorship.
+
+Remove or exclude only demonstrably unnecessary artifacts, such as:
+
+- Temporary debugging scripts.
+- Duplicate generated reports.
+- Unused images.
+- Abandoned components.
+- Dead code.
+- Local logs.
+- Generated coverage output where not required.
+- Build directories.
+- Browser caches.
+- Temporary screenshots that are not assessment evidence.
+- Editor-specific files that are unnecessary for collaboration.
+- Obsolete dependencies.
+- Unreferenced assets.
+- Temporary test databases.
+- Disposable mutation-testing artifacts.
+
+Do not remove files merely because they were created with AI assistance.
+
+Do not perform destructive Git operations or rewrite history.
+
+If removal of a tracked file could affect assessment compliance, request my approval first.
+
+The final repository must be clean, intentional, maintainable, and easy for an unfamiliar engineer to navigate.
+
+Avoid creating dozens of unnecessary documentation files when a smaller set of well-organized documents communicates the same information.
+
+## 5. SECRET AND ENVIRONMENT CONFIGURATION AUDIT
+
+Inspect:
+
+- .env
+- .env.e2e
+- .env.test
+- .env.example
+- .gitignore
+- .dockerignore
+- Docker Compose configuration.
+- CI workflow configuration.
+- Application environment validation.
+- Git history where appropriate.
+
+Determine which environment files are tracked, ignored, or untracked.
+
+Ensure that production credentials, private database connection strings, JWT signing secrets, API keys, tokens, and personal information are never committed.
+
+Allow checked-in test configuration only when values are clearly non-sensitive, isolated, disposable, and appropriate for reproducible testing.
+
+Ensure that .env.example contains safe placeholders and complete configuration guidance.
+
+Verify that test configuration cannot accidentally connect to production infrastructure.
+
+Verify that test databases are isolated from development and production databases.
+
+Inspect whether Docker build contexts accidentally include secrets.
+
+Inspect whether frontend bundles contain backend-only environment variables.
+
+Inspect application logs and error responses for sensitive information.
+
+Do not print secret values into reports, screenshots, terminal summaries, or documentation.
+
+If real credentials have previously been exposed, identify the affected credential category and recommend rotation without reproducing its value.
+
+Do not rewrite history without explicit approval.
+
+## 6. PRODUCT DESIGN DISCOVERY
+
+Before redesigning any interface, understand the product from the user's perspective.
+
+Identify the actual supported user personas and workflows.
+
+Potential personas include:
+
+- A visitor discovering available events.
+- A customer searching for an event.
+- A customer purchasing tickets.
+- A customer managing existing bookings.
+- A customer cancelling a booking.
+- An administrator or event manager, if required by the assessment.
+
+For each supported persona, document:
+
+- Primary objective.
+- Information needed.
+- Expected actions.
+- Potential friction.
+- Likely errors.
+- Recovery paths.
+- Accessibility requirements.
+- Mobile usage considerations.
+
+Map the complete journey from initial discovery to successful booking and subsequent management.
+
+Evaluate every supported user journey using the following principles:
+
+- Visibility of system status.
+- Consistency and established interaction conventions.
+- Recognition rather than recall.
+- User control and freedom.
+- Error prevention.
+- Clear recovery from errors.
+- Minimal cognitive load.
+- Predictable navigation.
+- Appropriate information hierarchy.
+- Progressive disclosure of secondary information.
+
+Identify the most important actions on every page.
+
+Determine whether a first-time user can understand and complete the intended workflow without instructions.
+
+Do not add unrelated features, payment integrations, administrative workflows, or product capabilities that the assessment does not require.
+
+Prioritize completing and polishing the existing product.
+
+## 7. VISUAL DESIGN DIRECTION
+
+Create a coherent, premium event-booking visual identity for Foyer.
+
+The design should feel modern, editorial, approachable, and trustworthy.
+
+Aim for the product quality associated with established consumer-facing event discovery and booking platforms while maintaining an original visual identity.
+
+Avoid generic dashboard styling for consumer-facing pages.
+
+Avoid:
+
+- Excessive gradients.
+- Random accent colors.
+- Decorative cards around every element.
+- Excessive glassmorphism.
+- Unnecessary shadows.
+- Oversized rounded corners everywhere.
+- Generic AI-generated marketing language.
+- Excessive animations.
+- Emoji-based interface icons.
+- Unnecessary badges.
+- Repetitive section layouts.
+- Artificial social proof.
+- Fake customer reviews.
+- Fake popularity indicators.
+- Invented booking statistics.
+- Nonfunctional decorative controls.
+- Excessive whitespace without purpose.
+- Generic hero sections that delay access to the actual product.
+- Inconsistent typography.
+- Poorly cropped images.
+- Unnecessary decorative illustrations.
+- Placeholder content visible in the final product.
+
+Use a restrained and consistent design language.
+
+Choose a coherent typography hierarchy, a primary accent color, accessible semantic colors, consistent spacing, predictable interaction states, and an appropriate icon system.
+
+Use visual emphasis to communicate information priority rather than decoration.
+
+Establish intentional alignment, balanced visual density, clear grouping, and consistent component proportions.
+
+Make the application visually recognizable as one cohesive product.
+
+Every page should feel designed for its purpose rather than assembled from unrelated components.
+
+Where the existing visual design is already strong, refine it instead of replacing it.
+
+## 8. DESIGN SYSTEM
+
+Inspect the existing styling architecture before adding new abstractions.
+
+Establish or refine reusable design tokens for:
+
+- Primary and secondary colors.
+- Background and surface colors.
+- Text colors.
+- Borders.
+- Semantic success, warning, error, and information states.
+- Typography.
+- Font weights.
+- Line heights.
+- Letter spacing.
+- Spacing.
+- Border radii.
+- Shadows.
+- Responsive breakpoints.
+- Focus indicators.
+- Animation duration.
+- Animation easing.
+- Layering and z-index.
+
+Ensure consistency across:
+
+- Buttons.
+- Inputs.
+- Select controls.
+- Search controls.
+- Event cards.
+- Navigation.
+- Dialogs.
+- Alerts.
+- Toast notifications.
+- Status indicators.
+- Loading placeholders.
+- Empty states.
+- Error states.
+- Booking summaries.
+- Confirmation screens.
+
+Establish clear primary, secondary, tertiary, and destructive action treatments.
+
+Ensure disabled controls are visually distinguishable without becoming unreadable.
+
+Ensure all interactive states remain consistent across the application.
+
+Use semantic design tokens instead of repeatedly hard-coding unrelated color and spacing values.
+
+Create reusable components only when there is a genuine repeated pattern.
+
+Do not introduce an unnecessary design-system framework for a small application.
+
+Preserve the existing technology stack unless a change is justified by a demonstrated problem.
+
+## 9. EVENT DISCOVERY EXPERIENCE
+
+Evaluate and refine the event discovery experience.
+
+Users should immediately understand:
+
+- What Foyer offers.
+- Which events are available.
+- When and where events take place.
+- What tickets cost.
+- Whether tickets remain available.
+- How to inspect or book an event.
+
+Design event cards with a clear hierarchy.
+
+Use relevant event imagery where available and legally appropriate.
+
+Provide consistent image dimensions and graceful image-loading fallbacks.
+
+Make primary actions visually obvious.
+
+Ensure event information is easy to scan without requiring users to open every event individually.
+
+Handle long event names and descriptions without breaking the layout.
+
+If search, filters, or sorting are supported by the assessment, ensure they are functional, intuitive, accessible, and synchronized with actual application state.
+
+Provide meaningful empty results and a clear way to reset filters.
+
+Preserve appropriate discovery state when users navigate back from an event.
+
+Handle:
+
+- Initial loading.
+- Successful loading.
+- Empty event collections.
+- No matching search results.
+- Failed event requests.
+- Broken images.
+- Sold-out events.
+- Long event titles.
+- Slow network responses.
+- Stale availability.
+
+Never display fake events or fabricated availability in the production application.
+
+Use clearly identified seed data only for demonstration and testing.
+
+## 10. EVENT DETAILS EXPERIENCE
+
+Make the event details page communicate the information needed to make a booking decision.
+
+Where supported, present:
+
+- Event title.
+- Description.
+- Date and time.
+- Venue.
+- Ticket price.
+- Remaining availability.
+- Booking quantity.
+- Booking action.
+- Relevant booking conditions.
+
+Prioritize the event information and booking action without overwhelming the user.
+
+Make the event details page visually distinct from the event listing while preserving the same design system.
+
+Provide clear navigation back to discovery.
+
+Ensure ticket availability comes from authoritative backend state.
+
+Do not imply that a ticket is reserved merely because the user selected a quantity.
+
+Handle sold-out events, unavailable events, invalid event identifiers, stale data, and network failures.
+
+If the event becomes unavailable during booking, explain what happened and provide a recovery path.
+
+Do not show an invented countdown, artificial scarcity, or unsupported reservation guarantee.
+
+Ensure price and availability information remain understandable on both desktop and mobile.
+
+## 11. BOOKING INTERACTION DESIGN
+
+Treat booking as the application's most important transactional user journey.
+
+The user must understand:
+
+- What they are booking.
+- How many tickets they selected.
+- The applicable unit price.
+- The total price.
+- Whether the request is processing.
+- Whether the booking succeeded.
+- What to do if it failed.
+
+Use an accessible quantity selector with appropriate minimum and maximum values.
+
+Validate quantities on both frontend and backend.
+
+Ensure monetary calculations follow the application's authoritative pricing rules.
+
+Do not rely on unsafe floating-point arithmetic where exact monetary calculations are required.
+
+Prevent accidental duplicate submissions using reliable pending-state management.
+
+Do not rely exclusively on disabled buttons to guarantee transactional correctness.
+
+Preserve backend concurrency and inventory protection.
+
+Ensure booking success is shown only after the server confirms success.
+
+Handle:
+
+- Insufficient inventory.
+- Concurrent booking conflicts.
+- Authentication expiration.
+- Invalid quantities.
+- Network timeouts.
+- Database failures.
+- Server errors.
+- Repeated clicks.
+- Slow responses.
+- Unknown outcomes after interrupted requests.
+- Navigation during an in-flight booking.
+- Stale responses.
+- Price or availability changes where supported.
+
+Do not automatically retry state-changing operations unless the existing API provides appropriate idempotency guarantees.
+
+If a request's outcome is uncertain, reconcile with authoritative server state before encouraging the user to submit again.
+
+Use clear, actionable error messages.
+
+Do not expose raw server exceptions or technical stack traces to customers.
+
+Ensure the booking confirmation contains enough information for the customer to understand the completed transaction.
+
+## 12. BOOKING MANAGEMENT AND CANCELLATION
+
+Make existing bookings easy to understand and manage.
+
+Clearly communicate:
+
+- Event information.
+- Booking reference.
+- Ticket quantity.
+- Booking date.
+- Booking status.
+- Applicable cancellation action.
+
+Differentiate active and cancelled bookings through accessible text and visual treatment.
+
+For cancellation, provide an appropriate confirmation interaction.
+
+Clearly communicate the consequences before the user confirms.
+
+Prevent duplicate cancellation requests.
+
+Do not display a successful cancellation before backend confirmation.
+
+Verify that the inventory displayed after cancellation is consistent with authoritative database state.
+
+If the cancellation fails, preserve the correct booking status and provide actionable feedback.
+
+Ensure cancellation cannot be triggered by unauthorized users or malformed requests.
+
+Test repeated cancellation requests and concurrent cancellation attempts.
+
+Handle stale booking state and sessions that expire while the booking management page is open.
+
+Provide meaningful empty states for users who have not made any bookings.
+
+Do not introduce unsupported refund functionality.
+
+## 13. AUTHENTICATION EXPERIENCE
+
+Refine registration and sign-in without compromising security.
+
+Provide:
+
+- Clearly associated field labels.
+- Appropriate autocomplete attributes.
+- Accessible password visibility controls where applicable.
+- Meaningful validation.
+- Clear loading states.
+- Predictable keyboard navigation.
+- Appropriate focus behavior.
+- Safe authentication error messages.
+- Protection against repeated submissions.
+
+Review rapid double-clicking, pressing Enter repeatedly, and concurrent form submission paths.
+
+Verify that frontend state cannot trigger multiple unintended authentication requests.
+
+Handle expired sessions consistently across protected pages.
+
+Preserve intended navigation after authentication where supported.
+
+Ensure authentication forms remain usable on mobile devices.
+
+Ensure password visibility controls do not accidentally submit forms.
+
+Review browser history behavior after sign-in and sign-out.
+
+Verify protected routes cannot expose another user's information through stale frontend state.
+
+Do not expose sensitive authentication information in browser logs or error messages.
+
+## 14. INTERACTIVE EXPERIENCE AND MICROINTERACTIONS
+
+Every visible interactive element must have a meaningful function.
+
+Inspect every:
+
+- Button.
+- Link.
+- Icon button.
+- Navigation item.
+- Form control.
+- Dropdown.
+- Quantity selector.
+- Dialog.
+- Filter.
+- Search field.
+- Retry action.
+- Cancellation action.
+
+Implement appropriate interaction states:
+
+- Default.
+- Hover.
+- Keyboard focus.
+- Active.
+- Disabled.
+- Loading.
+- Success.
+- Error.
+
+Use subtle transitions where they improve comprehension.
+
+Avoid animation that delays important actions.
+
+Respect prefers-reduced-motion.
+
+Use feedback appropriate to the interaction:
+
+- Inline validation for field-level errors.
+- Contextual error messages for failed operations.
+- Status announcements for asynchronous actions.
+- Confirmation screens for completed transactions.
+- Dialogs for consequential decisions.
+
+Do not rely exclusively on transient toast notifications for critical errors.
+
+Never allow visual polish to obscure actual application state.
+
+Avoid misleading optimistic updates for irreversible or transactional operations unless rollback and reconciliation are correctly implemented.
+
+Ensure interaction feedback remains understandable when requests complete quickly, slowly, unsuccessfully, or out of order.
+
+Remove or implement every nonfunctional visible control.
+
+## 15. RESPONSIVE DESIGN
+
+Treat mobile usability as a first-class requirement.
+
+Test representative viewport widths:
+
+- 320px.
+- 375px.
+- 390px.
+- 430px.
+- 768px.
+- 1024px.
+- 1280px.
+- 1440px.
+- 1920px.
+
+Check every supported page at appropriate viewport sizes.
+
+Verify:
+
+- No unintended horizontal scrolling.
+- No clipped content.
+- No overlapping controls.
+- Readable typography.
+- Appropriate touch targets.
+- Usable navigation.
+- Responsive event grids.
+- Accessible dialogs.
+- Responsive booking summaries.
+- Correct form layouts.
+- Predictable spacing.
+- Appropriate image scaling.
+- Correct behavior during viewport resizing.
+- Correct behavior in portrait and landscape orientations.
+- No content hidden behind sticky headers or footers.
+- No important controls obscured by the mobile keyboard where testable.
+
+Do not simply shrink desktop layouts to fit mobile screens.
+
+Use responsive layouts that preserve information priority and make primary actions easy to reach.
+
+Ensure large desktop displays do not produce excessively stretched content or unreadable line lengths.
+
+Verify mobile interactions using touch emulation where supported.
+
+## 16. ACCESSIBILITY ENGINEERING
+
+Target applicable WCAG 2.2 AA requirements.
+
+Inspect and test:
+
+- Semantic HTML.
+- Heading hierarchy.
+- Landmark regions.
+- Accessible names.
+- Form labels.
+- Alternative text.
+- Keyboard navigation.
+- Visible focus indicators.
+- Logical tab order.
+- Focus trapping in modal dialogs.
+- Focus restoration.
+- Escape-key behavior.
+- Screen-reader announcements.
+- Error associations.
+- Text and control contrast.
+- Touch target sizes.
+- Reduced-motion preferences.
+- Zoom and text resizing.
+- Information conveyed through color alone.
+- Accessible loading states.
+- Accessible status updates.
+- Accessible validation errors.
+- Accessible destructive actions.
+
+Use native HTML elements where they provide the required behavior.
+
+Do not add unnecessary ARIA attributes that conflict with native semantics.
+
+Verify applicable text contrast requirements, including 4.5:1 for normal text and 3:1 for qualifying large text.
+
+Verify applicable non-text contrast requirements.
+
+Target comfortable touch controls, preferably around 44 by 44 CSS pixels where practical, while respecting WCAG 2.2 minimum target-size requirements and applicable exceptions.
+
+Test keyboard-only completion of all important user journeys.
+
+Test browser zoom and content reflow.
+
+Use automated accessibility testing where available, supplemented by manual keyboard and interaction verification.
+
+Do not claim full accessibility compliance solely because an automated scanner reports zero violations.
+
+Record any accessibility checks that could not be performed.
+
+## 17. FRONTEND ARCHITECTURE AND STATE MANAGEMENT
+
+Review the complete frontend source line by line.
+
+Inspect:
+
+- Component boundaries.
+- State ownership.
+- API integration.
+- Type safety.
+- Routing.
+- Error handling.
+- Authentication state.
+- Request cancellation.
+- Stale response handling.
+- Asynchronous state transitions.
+- Derived state.
+- Form validation.
+- Component lifecycle.
+- Accessibility.
+- Testability.
+- Reusability.
+- Maintainability.
+
+Additionally investigate:
+
+- Incorrect React effect dependencies.
+- Stale closures.
+- Race conditions between asynchronous requests.
+- State updates after component unmount.
+- Duplicate network requests.
+- Incorrect list keys.
+- Unnecessary state duplication.
+- Unsafe type assertions.
+- Unhandled promises.
+- Incorrect error boundaries.
+- Inconsistent API response handling.
+- Incorrect client-side authorization assumptions.
+- Memory leaks from timers and event listeners.
+- Incorrect cache invalidation.
+- Overly broad component responsibilities.
+
+Ensure server state is not incorrectly duplicated as authoritative client state.
+
+Prevent stale requests from overwriting newer results.
+
+Avoid unnecessary global state.
+
+Avoid premature abstraction.
+
+Remove unused components and duplicated logic only after verifying dependencies.
+
+Preserve the existing application architecture unless there is a clear reason to improve it.
+
+Maintain strict TypeScript correctness without using any, unsafe casts, or suppression directives merely to silence legitimate errors.
+
+## 18. FRONTEND PERFORMANCE
+
+Measure the actual frontend rather than making unsupported performance claims.
+
+Inspect:
+
+- Production bundle size.
+- Unnecessary dependencies.
+- Excessive network requests.
+- Duplicate API calls.
+- Image sizes.
+- Layout shifts.
+- Rendering bottlenecks.
+- Long-running JavaScript.
+- Unnecessary React re-renders.
+- Route loading behavior.
+- Font loading.
+- Browser caching where applicable.
+- Blocking resources.
+- Unnecessary third-party requests.
+- Image loading priorities.
+- Resource cleanup.
+
+Use browser performance tooling and Lighthouse where available.
+
+Measure relevant user-facing metrics under documented test conditions.
+
+Use the following as useful performance targets where applicable:
+
+- Largest Contentful Paint around 2.5 seconds or better.
+- Interaction to Next Paint around 200 milliseconds or better.
+- Cumulative Layout Shift around 0.1 or better.
+
+Distinguish laboratory measurements from real-user field measurements.
+
+Do not substitute Total Blocking Time for a measured field INP result without explaining the distinction.
+
+Aim for strong performance and accessibility results, but do not manipulate the application or test environment merely to improve a score.
+
+Do not claim real-world Core Web Vitals compliance from a single local Lighthouse run.
+
+Optimize demonstrated problems rather than speculative bottlenecks.
+
+Avoid unnecessary memoization, lazy loading, code splitting, and architectural changes when they provide no measurable benefit.
+
+## 19. REAL BROWSER AND VISUAL REGRESSION TESTING
+
+Use Playwright or the existing browser automation framework.
+
+Execute real end-to-end user journeys against the actual application and database.
+
+Cover all applicable scenarios:
+
+- Event discovery.
+- Event details.
+- Registration.
+- Sign-in.
+- Invalid authentication.
+- Successful booking.
+- Invalid booking quantity.
+- Sold-out event.
+- Concurrent inventory conflict.
+- Duplicate booking interaction.
+- Booking history.
+- Successful cancellation.
+- Duplicate cancellation.
+- Unauthorized access.
+- Expired authentication.
+- Browser refresh.
+- Back and forward navigation.
+- Direct URL navigation.
+- Mobile navigation.
+- Slow network.
+- Failed network request.
+- Database unavailability.
+- Error recovery.
+- Empty datasets.
+- Broken event images.
+- Long event titles.
+- Rapid repeated interactions.
+- Navigation during asynchronous operations.
+- Keyboard-only navigation.
+- Reduced-motion preferences.
+- Browser zoom.
+
+Test Chromium and other supported browsers where practical.
+
+Capture genuine screenshots of representative desktop and mobile states.
+
+Inspect screenshots visually rather than relying only on screenshot generation.
+
+Check for:
+
+- Layout defects.
+- Clipped content.
+- Inconsistent spacing.
+- Poor typography.
+- Missing states.
+- Incorrect visual hierarchy.
+- Unclear actions.
+- Accessibility issues.
+- Misleading success indicators.
+- Broken image presentation.
+- Inconsistent navigation.
+- Poor mobile interaction design.
+
+Inspect browser console errors, unhandled promise rejections, failed requests, and unexpected network activity.
+
+Use visual regression assertions selectively for stable, meaningful layouts.
+
+Do not create brittle screenshot tests that fail because of harmless rendering differences.
+
+Do not use arbitrary sleep statements to hide race conditions.
+
+Prefer condition-based waiting and deterministic test synchronization.
+
+## 20. INDEPENDENT HIDDEN-TEST SIMULATION
+
+Design independent tests from the original assessment specification rather than copying existing implementation behavior.
+
+Challenge both frontend and backend.
+
+Construct a requirement-to-test traceability matrix.
+
+For every mandatory requirement, identify:
+
+- Original requirement.
+- Implementation location.
+- Existing test coverage.
+- Missing test coverage.
+- Independent verification method.
+- Expected behavior.
+- Actual behavior.
+- Final verification status.
+
+Investigate:
+
+- Boundary values.
+- Malformed inputs.
+- Invalid state transitions.
+- Repeated interactions.
+- Concurrent requests.
+- Unauthorized access.
+- Stale inventory.
+- Database failures.
+- Interrupted requests.
+- Unexpected navigation.
+- Empty datasets.
+- Extremely long event titles.
+- Missing images.
+- Unicode content.
+- Small viewport widths.
+- Keyboard-only usage.
+- Slow network responses.
+- Missing required fields.
+- Unexpected fields.
+- Null values.
+- Incorrect data types.
+- Zero quantities.
+- Negative quantities.
+- Fractional quantities.
+- Extremely large quantities.
+- Numeric overflow.
+- NaN and infinity.
+- Invalid identifiers.
+- Nonexistent resources.
+- Invalid JSON.
+- Unsupported media types.
+- Unsupported character encodings.
+- Oversized request bodies.
+- Expired authentication tokens.
+- Invalid token signatures.
+- Cross-user resource access.
+- Repeated cancellation.
+- Transaction rollback.
+- Database recovery.
+- Application restart.
+- Persistent data integrity.
+
+Use property-based testing where it provides meaningful additional assurance.
+
+Use model-based testing for booking and cancellation state transitions where practical.
+
+Preserve the previous audit's concurrency, mutation, security, and correctness tests.
+
+Add meaningful tests for newly discovered behavior.
+
+Perform targeted mutation testing to verify that tests detect deliberately incorrect implementations.
+
+Examples include:
+
+- Removing inventory guards.
+- Reversing capacity comparisons.
+- Removing authorization checks.
+- Removing transaction protection.
+- Disabling cancellation-state guards.
+- Restoring inventory twice.
+- Returning incorrect HTTP status codes.
+- Accepting malformed requests.
+- Removing duplicate-submission protection.
+
+Perform mutations only in isolated, disposable environments.
+
+Restore the original implementation after every mutation.
+
+Do not claim access to the employer's private hidden tests.
+
+Distinguish independent hidden-test simulations from actual private evaluation.
+
+Do not invent requirements simply to increase the number of tests.
+
+## 21. END-TO-END BUSINESS CORRECTNESS
+
+UI improvements must never compromise backend correctness.
+
+Reverify the critical domain invariants after frontend and backend changes.
+
+Ensure:
+
+- Inventory never becomes negative.
+- Booking quantities remain valid.
+- Confirmed bookings do not exceed capacity.
+- Cancellation restores inventory exactly once.
+- Unauthorized users cannot access or modify protected resources.
+- Invalid requests do not mutate persistent state.
+- Failed transactions do not leave partial updates.
+- Concurrent operations preserve inventory consistency.
+- The frontend reflects confirmed backend state.
+- Database failures produce appropriate API responses.
+- Recovery does not require an unnecessary application restart.
+
+Use real PostgreSQL integration tests and overlapping transactions where required.
+
+Do not substitute mocks for critical concurrency evidence.
+
+Test applicable scenarios involving:
+
+- Two buyers competing for the final ticket.
+- Ten buyers competing for five tickets.
+- One hundred concurrent buyers competing for limited inventory.
+- Multiple simultaneous cancellation requests.
+- Concurrent booking and cancellation.
+- Transaction failure during a booking.
+- Transaction rollback after an inventory modification.
+- Database connection interruption.
+- Lock contention.
+- Database restart and recovery.
+- Application restart and persistence.
+
+Use independent database connections and synchronization barriers where necessary to create genuine overlapping operations.
+
+Verify both API responses and final persisted database state.
+
+Review database constraints, transaction boundaries, isolation behavior, locking, atomic updates, indexes, migrations, and connection management.
+
+Verify critical invariants at the database level where appropriate.
+
+Perform a complete backend security review covering applicable OWASP risks, including authentication, authorization, injection, mass assignment, CORS, request limits, sensitive data exposure, and unsafe logging.
+
+Verify that malformed requests cannot modify database state.
+
+Repeat important concurrency scenarios and document their execution conditions.
+
+Do not claim that passing a finite number of concurrency tests mathematically proves the absence of race conditions.
+
+Combine execution evidence with explicit reasoning about the transaction and locking design.
+
+## 22. TEST-DRIVEN IMPLEMENTATION
+
+For every confirmed behavioral defect:
+
+1. Document the violated requirement.
+2. Reproduce the failure.
+3. Identify the root cause.
+4. Write a meaningful regression test.
+5. Demonstrate the failing test against the original implementation.
+6. Implement the smallest correct fix.
+7. Demonstrate the passing test.
+8. Execute relevant neighboring tests.
+9. Review the implementation.
+10. Execute the complete verification suite.
+
+For purely visual refinements, capture the baseline and verify the intended visual and accessibility outcomes without manufacturing artificial TDD evidence.
+
+Preserve genuine Git history and required AI attribution.
+
+Follow the original assessment's TDD commit requirements.
+
+Use descriptive commit messages that explain the actual engineering change.
+
+Keep commits focused and reviewable.
+
+Never delete failing tests, weaken assertions, skip meaningful tests, or fabricate results.
+
+Never modify the specification merely to make the current implementation pass.
+
+Never hard-code expected test outputs.
+
+Never fabricate historical red-green-refactor evidence.
+
+Never manipulate coverage results.
+
+Investigate flaky tests instead of hiding them through excessive retries.
+
+Do not claim a test passed unless it was actually executed successfully.
+
+Ensure tests assert externally meaningful behavior rather than unnecessarily depending on implementation details.
+
+## 23. DOCUMENTATION AND README QUALITY
+
+Make the README concise, professional, accurate, and useful to a technical reviewer.
+
+Include applicable information about:
+
+- Product overview.
+- Supported functionality.
+- Architecture.
+- Technology stack.
+- Setup instructions.
+- Environment configuration.
+- Database initialization.
+- Docker execution.
+- Test commands.
+- Important engineering decisions.
+- Concurrency protection.
+- Security considerations.
+- Known limitations.
+- AI usage disclosure.
+- Required assessment evidence.
+
+Provide a clear architectural overview without excessive diagrams or documentation.
+
+Where diagrams are useful, ensure they correspond to the actual implementation.
+
+Explain the booking and cancellation transaction flows accurately.
+
+Document API behavior and error semantics.
+
+Ensure setup instructions include necessary prerequisites and configuration.
+
+Avoid excessive marketing language.
+
+Avoid unsupported claims such as enterprise-grade, infinitely scalable, completely secure, or production-ready without corresponding evidence.
+
+Remove redundant explanations while retaining required documentation.
+
+Make the repository understandable to someone who has never seen the project.
+
+Ensure every documented command works from a clean checkout.
+
+Review all documentation for contradictions with the actual source code.
+
+Verify links, file paths, screenshots, and command examples.
+
+Consolidate duplicate reports where appropriate without destroying original assessment evidence.
+
+## 24. CANDIDATE OWNERSHIP AND TECHNICAL DEFENSE
+
+Prepare a concise engineering defense document explaining the actual implementation.
+
+Cover:
+
+- Why the architecture was chosen.
+- Why the database was chosen.
+- Why the existing technology stack is appropriate.
+- How booking concurrency is handled.
+- How cancellation preserves inventory.
+- How database constraints protect business invariants.
+- How authentication and authorization work.
+- How the frontend handles asynchronous operations.
+- How API errors are represented.
+- How the tests detect incorrect implementations.
+- How the application behaves during infrastructure failures.
+- How Docker and CI support reproducibility.
+- Important design trade-offs.
+- What remains outside the assessment scope.
+- What would change at substantially higher production scale.
+
+Prepare technically accurate explanations for questions such as:
+
+- Why use PostgreSQL instead of MongoDB?
+- How do you prevent overselling?
+- What happens when two users purchase the final ticket simultaneously?
+- What happens when the same booking is cancelled twice?
+- What happens when the database becomes unavailable?
+- What happens when the database restarts?
+- How do you distinguish readiness from liveness?
+- How do you handle an uncertain booking outcome?
+- Why is disabling a frontend button insufficient for backend concurrency safety?
+- How do you prevent cross-user access?
+- How do you know your tests are meaningful?
+- What incorrect implementations would your tests reject?
+- What are the limitations of your current architecture?
+- What would you change for significantly higher traffic?
+- Why did you avoid unnecessary microservices or distributed infrastructure?
+- Which engineering decisions were influenced by AI assistance?
+- Which implementation decisions require my personal verification?
+
+Every explanation must correspond to actual repository behavior.
+
+Do not invent candidate contributions or claim that AI-generated work was manually authored.
+
+Identify the code and design decisions I must personally review and understand before submission.
+
+Do not fabricate candidate review evidence or mark manual review as complete on my behalf.
+
+## 25. FINAL INDEPENDENT HIRING REVIEW
+
+After implementation, conduct a fresh review from the perspective of a demanding senior software engineering hiring committee.
+
+The final reviewer must not simply accept previous agent conclusions.
+
+Attempt to disprove the application's correctness and quality claims.
+
+Evaluate:
+
+- Assessment compliance.
+- Functional correctness.
+- Architecture.
+- Code quality.
+- Backend reliability.
+- Database integrity.
+- Concurrency.
+- Security.
+- Test effectiveness.
+- Independent hidden-test resilience.
+- Product design.
+- Visual consistency.
+- Interaction design.
+- Mobile usability.
+- Accessibility.
+- Frontend performance.
+- Backend performance.
+- Error recovery.
+- Repository hygiene.
+- DevOps.
+- Documentation.
+- Engineering trade-offs.
+- Candidate technical defensibility.
+
+Score each dimension from 0 to 10 using concrete evidence.
+
+For each score, provide:
+
+- Supporting evidence.
+- Remaining limitations.
+- Specific deficiencies.
+- Whether the deficiency blocks submission.
+- Whether further improvement is justified.
+
+Do not inflate scores or describe them as an official Google hiring assessment.
+
+A score of 10 must be supported by exceptional evidence, not simply the absence of obvious defects.
+
+Identify every unresolved critical or high-severity issue.
+
+Reinspect all changed files for unintended regressions.
+
+Do not continue indefinitely making subjective cosmetic changes.
+
+Stop when mandatory requirements are verified, material defects are resolved, and further changes would provide diminishing returns or introduce unnecessary risk.
+
+## 26. FINAL VERIFICATION
+
+Execute all applicable repository verification commands after the final implementation.
+
+Include:
+
+- Backend unit tests.
+- Backend integration tests.
+- Frontend unit tests.
+- Component tests.
+- Browser end-to-end tests.
+- Real PostgreSQL concurrency tests.
+- Independent hidden-test simulations.
+- Security regression tests.
+- Critical mutation checks.
+- Type checking.
+- Linting.
+- Formatting checks.
+- Accessibility checks.
+- Production builds.
+- Database migration verification.
+- Docker image builds.
+- Docker smoke tests.
+- Clean-checkout verification.
+- Dependency vulnerability audits.
+- Database persistence verification.
+- Database failure and recovery verification.
+- Graceful shutdown verification where applicable.
+
+Record:
+
+- Exact commands.
+- Exit codes.
+- Test counts.
+- Passed tests.
+- Failed tests.
+- Skipped tests.
+- Execution durations.
+- Line coverage.
+- Branch coverage.
+- Function coverage.
+- Mutation-testing results.
+- Concurrency-testing results.
+- Relevant performance results.
+- Environment and dependency versions.
+
+Verify the final committed revision rather than relying on results from an earlier working tree.
+
+Verify clean-checkout execution without relying on stale build artifacts, cached dependencies, existing containers, or undocumented local configuration.
+
+Clearly distinguish local verification from hosted CI verification.
+
+Clearly distinguish automated accessibility results from complete manual accessibility verification.
+
+Clearly distinguish local performance measurements from production performance.
+
+Review production and development dependency vulnerabilities separately.
+
+Do not blindly upgrade dependencies or introduce breaking changes merely to reduce advisory counts.
+
+Investigate all unexplained failures and skips.
+
+## 27. FINAL DELIVERABLES
+
+Provide:
+
+- Final repository structure.
+- Complete repository file-review ledger.
+- Files retained.
+- Files removed and reasons.
+- Files excluded from Git.
+- Required assessment evidence retained.
+- Requirement traceability matrix.
+- UI/UX issues identified.
+- UI/UX improvements implemented.
+- Before-and-after screenshots where available.
+- Desktop and mobile verification.
+- Accessibility results.
+- Browser test results.
+- Backend and database verification.
+- Real PostgreSQL concurrency results.
+- Independent hidden-test simulation results.
+- Mutation-testing results.
+- Security results.
+- Performance observations.
+- Docker and clean-checkout verification.
+- Final engineering scorecard.
+- Remaining limitations.
+- Candidate technical defense checklist.
+- Exact final commit SHA.
+- Final Git working tree status.
+- Remaining manual submission requirements.
+
+Consolidate these findings into existing audit reports where appropriate.
+
+Do not generate excessive duplicate documentation.
+
+For every confirmed defect, include:
+
+- Severity.
+- File and line number.
+- Reproduction evidence.
+- Expected behavior.
+- Actual behavior.
+- Root cause.
+- Implemented fix.
+- Regression test.
+- Final verification status.
+
+For every unverified requirement, explain:
+
+- Why it remains unverified.
+- Whether it blocks submission.
+- What evidence is needed.
+- Who must complete the remaining action.
+
+Return a concise executive summary followed by detailed evidence and exact report paths.
+
+Ensure the final report is sufficient for me to independently verify the application's engineering quality.
+
+## 28. STRICT SUBMISSION GATE
+
+Do not declare the assessment ready merely because the existing tests pass or the interface looks polished.
+
+Before recommending submission, verify that:
+
+- Every mandatory assessment requirement is satisfied.
+- Every relevant repository-owned source file has been reviewed.
+- All supported user journeys function correctly.
+- Every visible interactive control has a meaningful purpose.
+- Desktop and mobile layouts are verified.
+- Applicable accessibility requirements have been evaluated.
+- No unresolved critical or high-severity correctness defects remain.
+- No unresolved critical or high-severity security vulnerabilities remain.
+- No unexplained test failures remain.
+- No unexplained skipped tests remain.
+- Critical business invariants survive real concurrency testing.
+- Important meaningful mutations are detected by the test suite.
+- Independent hidden-test simulations pass or have justified exclusions.
+- Clean-checkout execution is verified.
+- Docker execution is verified.
+- Required documentation is accurate.
+- No real secrets are exposed.
+- No temporary test mutations remain.
+- Required AI usage disclosures are retained.
+- Required conversation exports are present.
+- Genuine TDD history is preserved.
+- Required candidate review is completed by the candidate.
+- Remaining limitations are explicitly disclosed.
+- Final verification corresponds to the final committed revision.
+
+Return **NOT READY** if mandatory requirements remain unmet or material correctness, security, or usability defects remain unresolved.
+
+Return **ENGINEERING VERIFIED — MANUAL ACTIONS PENDING** if automated engineering verification is complete but required candidate actions remain.
+
+Return **READY FOR SUBMISSION** only when all mandatory engineering and submission requirements are genuinely satisfied.
+
+Do not push, merge, deploy, or submit without my explicit approval.
+
+Do not access unrelated Gmail, personal accounts, external services, or repositories.
+
+Do not fabricate AI conversation exports, candidate review evidence, test results, screenshots, or deployment evidence.
+
+Do not perform destructive operations against non-test databases.
+
+Do not claim access to the employer's actual private hidden tests.
+
+Do not claim that the repository guarantees selection or meets an official Google hiring bar.
+
+### FINAL EXECUTION INSTRUCTION
+
+BEGIN EXECUTION NOW.
+
+Continue exactly where the previous audit stopped.
+
+Inspect the actual application, audit the repository, identify real deficiencies, implement justified improvements, test every supported user journey, and independently verify the final result.
+
+Use independent specialist agents wherever available.
+
+Do not merely provide recommendations.
+
+Do not merely return an implementation plan.
+
+Do not stop after inspecting a few files.
+
+Do not stop after existing tests pass.
+
+Do not stop after completing only the frontend.
+
+Do not stop after completing only the backend.
+
+Do not stop after generating screenshots.
+
+Do not leave mandatory requirements silently unverified.
+
+Execute every applicable requirement in this document.
+
+Prioritize correctness, assessment compliance, security, maintainability, accessibility, user experience, and reproducibility over superficial metrics.
+
+If interrupted by context limits or usage limits, persist the execution state and resume from the last verified checkpoint when instructed.
+
+After completing the work, return the final engineering audit, exact test results, independent review findings, remaining limitations, final repository structure, final commit SHA, and submission readiness verdict.
+
+Stop after delivering the final verified results and wait for my explicit approval before pushing, merging, deploying, or submitting anything.
