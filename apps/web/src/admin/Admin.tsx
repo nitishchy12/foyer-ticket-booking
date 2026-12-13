@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import {
@@ -32,6 +32,7 @@ function InventoryDialog({
     refresh = useRefresh(),
     count = Number(seats);
   const valid = Number.isSafeInteger(count) && count > 0 && count <= 1000000000;
+  const changeStarted = useRef(false);
   const change = useMutation({
     mutationFn: () =>
       request(
@@ -40,6 +41,9 @@ function InventoryDialog({
         remove ? "DELETE" : "POST",
         remove ? undefined : { seats: count },
       ),
+    onError: () => {
+      changeStarted.current = false;
+    },
     onSuccess: async () => {
       await refresh();
       done(remove ? "Event deleted from the catalog." : "Seats added.");
@@ -55,7 +59,9 @@ function InventoryDialog({
         className="stack"
         onSubmit={(e) => {
           e.preventDefault();
-          if ((remove || valid) && !change.isPending) change.mutate();
+          if ((!remove && !valid) || changeStarted.current) return;
+          changeStarted.current = true;
+          change.mutate();
         }}
       >
         <h3>{event.name}</h3>
