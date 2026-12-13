@@ -8,4 +8,5 @@ coverage/
 *.bundle
 test-results/
 playwright-report/
+.playwright-mcp/
 *.tsbuildinfo
