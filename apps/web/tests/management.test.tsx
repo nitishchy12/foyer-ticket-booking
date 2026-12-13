@@ -248,3 +248,30 @@ test.each(["Create event", "Edit", "Cancel booking"])(
     expect(write).toHaveBeenCalledTimes(2);
   },
 );
+
+test("a lost seat-increase response returns the administrator to the refreshed capacity without offering another write", async () => {
+  let capacity = 5;
+  const add = vi.fn(async () => {
+    capacity += 4;
+    throw new TypeError("connection lost after commit");
+  });
+  const fetch = vi.fn(async (url: string) => {
+    if (url.endsWith("/add-seats")) return add();
+    return Response.json({
+      items: [{ ...event, totalSeats: capacity, seatsAvailable: capacity - 2 }],
+      total: 1,
+      page: 1,
+      pageSize: 9,
+    });
+  });
+  const user = visit("/admin", fetch, true);
+  await user.click(await screen.findByRole("button", { name: "Add seats" }));
+  const modal = within(screen.getByRole("dialog"));
+  await user.type(modal.getByLabelText("Seats to add"), "4");
+  await user.click(modal.getByRole("button", { name: "Add seats" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByRole("status")).toHaveTextContent(/may have been added/i);
+  expect(screen.getByRole("article")).toHaveTextContent(/9 total/);
+  expect(screen.queryByText("Seats added.")).toBeNull();
+  expect(add).toHaveBeenCalledTimes(1);
+});
