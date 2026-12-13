@@ -427,6 +427,15 @@ describe("seat additions", () => {
 
   test("reserves enough integer space for outstanding tickets to be cancelled", async () => {
     const event = await makeEvent({
+      seatsAvailable: 999999999,
+    });
+    await request(app)
+      .post(catalog + "/" + event.id + "/book")
+      .set("Authorization", customerAuth)
+      .send({ tickets: 999999999 })
+      .expect(201);
+    const atLimit = await add(event.id, { seats: 1 }).expect(200);
+    expect(atLimit.body).toMatchObject({
       totalSeats: 1000000000,
       seatsAvailable: 1,
     });
