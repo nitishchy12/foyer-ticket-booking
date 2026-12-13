@@ -25,6 +25,22 @@ npm test --prefix e2e -- --browser webkit
 
 The baseline used ports 4101/4175. For the post-fix rerun, the archived tree used ports 4620/4720 in the runner and Playwright config and the same specification and assertions for all three engines. The Chromium rerun explicitly passed `--browser chromium`. Repeating the commands above sequentially on the default ports exercises the same journeys.
 
+## Cancellation rerun after the final backend change
+
+At `52fd71dbd5fdf5db6b1efff66bb02d4b6b9e87c9`, Firefox and WebKit each exercised the attendee checkout and cancellation journey against the rebuilt API and a fresh PostgreSQL schema. The browser's cancellation POST returned HTTP 200 with the original booking ID and CANCELLED status. Reload preserved the cancellation timestamp and disabled control. A fresh catalog lookup returned the original seat count. The chunked-framing boundary itself is exercised by the [API cancellation tests](../../apps/api/tests/cancellation.test.cjs).
+
+| Engine | Selected cases | Playwright duration | Exit | Skipped / flaky |
+| --- | --- | --- | --- | --- |
+| Firefox 162.0 | 1 passed | 12.120 s | 0 | 0 / 0 |
+| WebKit 27.2 | 1 passed | 7.763 s | 0 | 0 / 0 |
+
+The runner used the same isolated port pair and WebKit libraries described above. The selection matched exactly one [attendee journey](../../e2e/tests/booking.spec.ts#L134) per invocation.
+
+```sh
+npm test --prefix e2e -- --browser firefox --grep 'guest registers, signs in, filters the live catalog, buys two tickets and cancels'
+npm test --prefix e2e -- --browser webkit --grep 'guest registers, signs in, filters the live catalog, buys two tickets and cancels'
+```
+
 ## Findings and fixes
 
 | ID and severity | Requirement and observed failure at baseline | Root cause and correction | Regression evidence |
