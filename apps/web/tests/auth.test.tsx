@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -89,3 +89,42 @@ test("after sign-in, the requested page is restored and logout clears the sessio
   ).toBeVisible();
   expect(sessionStorage.getItem("foyer.session")).toBeNull();
 });
+
+test.each(["login", "register"])(
+  "one pending %s submission sends one request and a failed attempt can be retried",
+  async (path) => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const fetch = vi.fn(async () => {
+      await pending;
+      return Response.json(
+        { error: { message: "Try again." } },
+        { status: 503 },
+      );
+    });
+    vi.stubGlobal("fetch", fetch);
+    visit("/" + path);
+    const user = userEvent.setup();
+    if (path === "register") {
+      await user.type(screen.getByLabelText("Name", { exact: true }), "Alice");
+    }
+    await user.type(screen.getByLabelText("Email"), "alice@example.test");
+    await user.type(screen.getByLabelText("Password"), "sample-password");
+    const submit = screen.getByRole("button", {
+      name: path === "register" ? "Create account" : "Sign in",
+    });
+    const form = submit.closest("form")!;
+    await act(async () => {
+      form.requestSubmit();
+      form.requestSubmit();
+    });
+    expect(submit).toBeDisabled();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    release();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Try again.");
+    await user.click(submit);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  },
+);
