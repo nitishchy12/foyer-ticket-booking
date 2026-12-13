@@ -124,14 +124,14 @@ Cancellation reads the immutable parent ID, acquires the same event lock, reread
 
 ## Verification
 
-For the December 13 submission decision and the latest test and coverage counts, use the [engineering scorecard](reports/final-audit/FINAL_ENGINEERING_AUDIT.md) and [execution results](reports/final-audit/TEST_EXECUTION_REPORT.md). The figures below preserve the development baseline.
+For the audit narrative and scorecard, see [reports/README.md](reports/README.md), which indexes two audit generations: the original pass in [reports/](reports/) and the resumed, more complete pass in [reports/final-audit/](reports/final-audit/). The figures below are the latest run, against the current `product-refinement` HEAD.
 
-On December 11, 2026, all 92 backend tests, 19 frontend tests and five Chromium journeys passed. The five-seat contention test persisted exactly five bookings and returned five conflicts across ten simultaneous buyers.
+On December 13, 2026, all 99 backend tests, 31 frontend tests, 11 Chromium journeys and 42 independent PostgreSQL audit cases (contention, recovery, ledger reconciliation, functional contract) passed. The five-seat contention test persisted exactly five bookings and returned five conflicts across ten simultaneous buyers. A production Docker Compose build, boot and register-then-restart smoke test also passed, with data confirmed to survive the API container restart.
 
 | Suite | Statements | Lines | Branches |
 |---|---:|---:|---:|
-| Backend | 94.32% | 94.64% | 92.52% |
-| Frontend | 92.88% | 93.27% | 91.13% |
+| Backend | 94.18% | 94.49% | 91.66% |
+| Frontend | 94.84% | 95.36% | 95.02% |
 
 [Verification report](reports/summary.md) · [Concurrency results](reports/concurrency.md)
 
@@ -163,6 +163,8 @@ Tests ran against absent behavior before its implementation on the assessment br
 
 [Administrator dashboard](docs/screenshots/admin.png) · [Create event](docs/screenshots/create-event.png) · [Edit event](docs/screenshots/update-event.png) · [Add seats](docs/screenshots/add-seats.png) · [Mobile catalog](docs/screenshots/mobile-discovery.png) · [Mobile booking](docs/screenshots/mobile-booking.png)
 
+From the December 13, 2026 Claude Code session: [Desktop discovery](docs/screenshots/discover-1440.png) · [390px discovery](docs/screenshots/discover-390.png) · [390px booking dialog](docs/screenshots/booking-dialog-390.png) · [390px confirmation](docs/screenshots/booking-success-390.png) · [390px bookings history](docs/screenshots/history-390.png) · [Desktop login](docs/screenshots/login-1440.png)
+
 ## My AI Usage
 
 Nitish supplied the assessment requirements, tooling and working rules. Codex translated the brief into a matrix, designed the database and API, wrote tests and application code, ran the verification commands and drafted the documentation. Three Codex workstreams covered the catalog and database review, web application, and browser/infrastructure verification. Their findings and test runs are recorded in the development commits. Each AI-assisted commit identifies Codex in its body and co-author trailer.
@@ -170,6 +172,8 @@ Nitish supplied the assessment requirements, tooling and working rules. Codex tr
 Independent review caught a real high-value order that the initial tests missed. A purchase for 999,999,999 tickets at ₹9,999,999,999.99 returned HTTP 500 because the calculation lost one paisa before insertion. Commit `b594944` records the failing request, and `11537c0` uses local 32-digit precision for that multiplication. A separate component regression caught loss of display precision. This illustrates the value of testing generated code against both the actual database and the browser.
 
 No personal code change, manual review or interview reflection by Nitish has been recorded. Nitish should add his own review and explain the transaction and pricing tests before submitting. The original assessment attachment is in [prompts](prompts/). The December 11–13 audit also used Codex specialist workstreams to review security, PostgreSQL contention, test sensitivity, browser behavior, CI and the employer brief. Two independent Chromium runs caught a repeat-confirmation bug despite the earlier green tests. The audit added real-database regression cases for purchases and seat additions. Original user-visible conversation exports and the candidate’s personal reflection are outstanding. [Archive inventory](prompts/README.md) · [Personal review checklist](docs/personal-review-checklist.md) The repository is unpublished.
+
+A separate December 13, 2026 session, run with Claude Code (Claude Sonnet 5), resumed this branch and found three further real defects through browser and component tests: a dropped booking response left the confirm button re-enterable even though the server had already committed the purchase; Back/reload silently discarded an applied catalog search; and a slow sign-in response could land after a newer registration and overwrite the just-created session. Each was reproduced, given a failing regression test, and fixed — commits `f0c6443` and `caf633e`. The same session independently re-ran the existing PostgreSQL concurrency/ledger/functional audits (unchanged, still pass), built and smoke-tested the production Docker Compose stack, mutation-tested the three new fixes by disabling each one in turn and confirming its regression test failed, and found and fixed a real 320px layout overflow plus a missing favicon. This paragraph is written by Claude, not Codex, to keep the two tools' attributions distinct.
 
 ## Troubleshooting
 
