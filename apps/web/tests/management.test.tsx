@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -193,3 +193,58 @@ test("an administrator can correct a rejected inventory increase and must confir
   ).toBeVisible();
   expect(deleted).toBe(true);
 });
+
+test.each(["Create event", "Edit", "Cancel booking"])(
+  "%s sends one write while pending and permits retry after rejection",
+  async (action) => {
+    const cancelling = action === "Cancel booking";
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const write = vi.fn(async () => {
+      await pending;
+      return Response.json(
+        { error: { message: "Please retry." } },
+        { status: 503 },
+      );
+    });
+    const fetch = vi.fn(async (url: string, init: RequestInit) =>
+      init.method !== "GET"
+        ? write()
+        : Response.json(
+            url.endsWith("/bookings/me")
+              ? [booking]
+              : { items: [event], page: 1, pageSize: 9, total: 1 },
+          ),
+    );
+    const user = visit(cancelling ? "/bookings" : "/admin", fetch, !cancelling);
+    await user.click(await screen.findByRole("button", { name: action }));
+    const modal = within(screen.getByRole("dialog"));
+    if (action === "Create event") {
+      await user.type(modal.getByLabelText("Event code"), "SECOND");
+      await user.type(modal.getByLabelText("Event name"), "Second concert");
+      await user.type(modal.getByLabelText("Starts at"), "2099-06-15T09:00");
+      await user.type(modal.getByLabelText("Ticket price"), "10");
+      await user.type(modal.getByLabelText("Available seats"), "9");
+    }
+    if (!cancelling) await user.type(modal.getByLabelText("Venue"), "West");
+    const confirm = modal.getByRole("button", {
+      name: cancelling
+        ? "Confirm cancellation"
+        : action === "Edit"
+          ? "Save changes"
+          : "Create event",
+    });
+    await act(async () => {
+      confirm.click();
+      confirm.click();
+    });
+    expect(write).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(confirm).toBeDisabled());
+    release();
+    expect(await modal.findByRole("alert")).toHaveTextContent("Please retry.");
+    await user.click(confirm);
+    expect(write).toHaveBeenCalledTimes(2);
+  },
+);
