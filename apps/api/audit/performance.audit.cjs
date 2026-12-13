@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const testDatabaseUrl = require("../../../scripts/test-database.cjs");
 const { fork } = require("node:child_process");
 const { randomBytes } = require("node:crypto");
 const { once } = require("node:events");
@@ -6,9 +7,8 @@ const { Client } = require("pg");
 const { setTimeout: delay } = require("node:timers/promises");
 
 async function run() {
-  const target = new URL(process.env.DATABASE_URL);
+  const target = testDatabaseUrl(process.env.DATABASE_URL, "foyer_perf_test");
   assert(["localhost", "127.0.0.1"].includes(target.hostname));
-  assert.equal(target.pathname, "/foyer_perf_test");
   const sql = new Client({ connectionString: target.href });
   await sql.connect();
   let child;

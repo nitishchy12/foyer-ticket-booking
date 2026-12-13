@@ -5,12 +5,8 @@ const { createApp } = require("../dist/app");
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const env = settings();
-const url = new URL(env.DATABASE_URL);
-if (
-  url.pathname !== "/event_test" ||
-  !["localhost", "127.0.0.1", "postgres"].includes(url.hostname)
-)
-  throw Error("Tests require a local event_test database.");
+const testDatabaseUrl = require("../../../scripts/test-database.cjs");
+testDatabaseUrl(env.DATABASE_URL, "event_test");
 const db = database(env.DATABASE_URL);
 const NOW = new Date("2032-06-15T12:00:00Z");
 const ctx = { db, now: () => new Date(NOW), jwtSecret: env.JWT_SECRET };

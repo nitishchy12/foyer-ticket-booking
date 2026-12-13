@@ -135,7 +135,7 @@ On December 11, 2026, all 92 backend tests, 19 frontend tests and five Chromium 
 
 [Verification report](reports/summary.md) · [Concurrency results](reports/concurrency.md)
 
-Use **dedicated disposable databases** for tests. The API integration suites clear the data in a local database named exactly `event_test`. Do not point them at personal or production data. Browser tests require a separate `event_e2e` database whose role can create schemas. Each run creates and drops only its unique test schema. The integration harness can load local test credentials from a root `.env.test`. Migrations use the shell’s `DATABASE_URL`; export the matching test connection before running them.
+Use **dedicated disposable databases** for tests. The API integration suites clear the data in a local database named exactly `event_test`. Do not point them at personal or production data. Browser tests require a separate local `event_e2e` database whose role can create schemas. The test runners accept loopback and the local Compose service names `db` or `postgres`. Put the host and database in the URL authority and path. Each run creates and drops only its unique test schema. The integration harness can load local test credentials from a root `.env.test`. Migrations use the shell’s `DATABASE_URL`; export the matching test connection before running them.
 
 ```bash
 # In the shell, export DATABASE_URL for event_test, JWT_SECRET and E2E_DATABASE_URL for event_e2e.

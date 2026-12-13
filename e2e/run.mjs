@@ -3,21 +3,17 @@ import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import testDatabaseUrl from "../scripts/test-database.cjs";
 
 const dir = fileURLToPath(new URL(".", import.meta.url));
 const api = fileURLToPath(new URL("../apps/api/", import.meta.url));
 const envFile = fileURLToPath(new URL("../.env.e2e", import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
-const url = new URL(process.env.E2E_DATABASE_URL || process.env.DATABASE_URL);
-if (
-  !["postgres:", "postgresql:"].includes(url.protocol) ||
-  url.pathname !== "/event_e2e"
-) {
-  throw new Error(
-    "Provide a dedicated PostgreSQL database named event_e2e via E2E_DATABASE_URL or .env.e2e.",
-  );
-}
+const url = testDatabaseUrl(
+  process.env.E2E_DATABASE_URL || process.env.DATABASE_URL,
+  "event_e2e",
+);
 
 // Each Playwright invocation owns a separate schema, including its migration history.
 const schema = "browser_" + randomBytes(8).toString("hex");
