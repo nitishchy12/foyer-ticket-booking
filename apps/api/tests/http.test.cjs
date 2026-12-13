@@ -148,3 +148,24 @@ test("malformed URL identifiers and unsupported request encodings are client err
     expect(response.body.error.code).toBe("VALIDATION_ERROR");
   }
 });
+
+test("readiness remains unavailable while PostgreSQL restarts and closes connections", async () => {
+  // The pg adapter returned this cause when the database restarted after a successful probe.
+  let online = false;
+  const restarting = createApp({
+    ...ctx,
+    db: {
+      $queryRaw: async () => {
+        if (online) return [{ value: 1 }];
+        throw Object.assign(new Error("connection closed during startup"), {
+          code: "P2010",
+          meta: { driverAdapterError: { cause: { kind: "ConnectionClosed" } } },
+        });
+      },
+    },
+  });
+  const reply = await request(restarting).get("/ready").expect(503);
+  expect(reply.body.error.code).toBe("SERVICE_UNAVAILABLE");
+  online = true;
+  await request(restarting).get("/ready").expect(200, { status: "ready" });
+});
