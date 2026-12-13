@@ -17,6 +17,7 @@ export interface EventInfo {
 }
 export interface CatalogEvent extends EventInfo {
   ticketPrice: string;
+  totalSeats: number;
   seatsAvailable: number;
 }
 export interface EventPage {
@@ -60,6 +61,20 @@ export function saveSession(session: Session | null) {
   if (session) sessionStorage.setItem(storageKey, JSON.stringify(session));
   else sessionStorage.removeItem(storageKey);
 }
+export class RequestError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+export function isUncertainOutcome(error: unknown) {
+  return (
+    !(error instanceof RequestError) ||
+    error.status >= 500 ||
+    error.status === 408
+  );
+}
 export async function request<T>(
   path: string,
   token?: string,
@@ -70,6 +85,7 @@ export async function request<T>(
   try {
     res = await fetch("/api" + path, {
       method,
+      signal: AbortSignal.timeout(30_000),
       headers: {
         ...(token ? { Authorization: "Bearer " + token } : {}),
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
@@ -83,7 +99,8 @@ export async function request<T>(
     if (res.status === 401 && token && token === readSession()?.token)
       window.dispatchEvent(new Event("foyer:expired"));
     const payload = await res.json().catch(() => null);
-    throw new Error(
+    throw new RequestError(
+      res.status,
       payload?.error?.message || "Request failed. Please try again.",
     );
   }

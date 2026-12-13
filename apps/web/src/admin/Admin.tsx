@@ -10,7 +10,13 @@ import {
   useRefresh,
 } from "../components/Shared";
 import { useCatalog } from "../events/catalog";
-import { money, request, when, type CatalogEvent } from "../lib/api";
+import {
+  isUncertainOutcome,
+  money,
+  request,
+  when,
+  type CatalogEvent,
+} from "../lib/api";
 import { EventForm } from "./EventForm";
 type Action =
   | { kind: "create" }
@@ -41,7 +47,14 @@ function InventoryDialog({
         remove ? "DELETE" : "POST",
         remove ? undefined : { seats: count },
       ),
-    onError: () => {
+    onError: async (error) => {
+      if (!remove && isUncertainOutcome(error)) {
+        await refresh();
+        done(
+          "Seats may have been added. Check the current capacity before making another change.",
+        );
+        return;
+      }
       changeStarted.current = false;
     },
     onSuccess: async () => {
@@ -178,7 +191,7 @@ export function Admin({ token }: { token: string }) {
               </div>
               <div className="inventory">
                 <strong>{e.seatsAvailable}</strong>
-                <span>available</span>
+                <span>available / {e.totalSeats} total</span>
                 <span>{money(e.ticketPrice)} per ticket</span>
               </div>
               <div className="manage-actions">
