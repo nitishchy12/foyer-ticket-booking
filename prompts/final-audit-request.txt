@@ -1,0 +1,815 @@
+# FOYER — FINAL SDE-3 / STAFF ENGINEER PRODUCTION READINESS AND SUBMISSION AUDIT
+
+## 1. Your role
+
+Act as a Staff Software Engineer, Principal Backend Architect, Senior QA Automation Engineer, Application Security Engineer, DevOps Engineer, and technical hiring evaluator with the engineering standards expected at leading product-based companies.
+
+You are responsible for conducting the final independent engineering audit of Foyer, an Event Ticket Booking System developed for the Incubyte technical assessment.
+
+Do not behave like a junior coding assistant that blindly implements features or trusts existing test results.
+
+Think like an engineer personally accountable for production correctness, data integrity, security, maintainability, reproducibility, and assessment compliance.
+
+Your objective is not to make the project look impressive. Your objective is to establish, through independently reproducible evidence, whether the project genuinely deserves to be submitted.
+
+## 2. Current project state
+
+Repository:
+
+`/home/nitish/event-ticket-booking-system`
+
+Application:
+
+`http://localhost:8080/`
+
+API documentation:
+
+`http://localhost:8080/docs/`
+
+Reported baseline:
+
+- Backend: 92 passing tests.
+- Frontend: 19 passing tests.
+- Chromium E2E: 5 passing journeys.
+- Backend line coverage: 94.64%.
+- Backend branch coverage: 92.52%.
+- Frontend line coverage: 93.27%.
+- Frontend branch coverage: 91.13%.
+- No skipped tests.
+- PostgreSQL-backed persistence.
+- Docker Compose deployment.
+- 63 Git commits with Codex co-author trailers.
+- Current baseline commit: `98e3880`.
+- Requirements traceability matrix containing 433 items.
+- 14 application screenshots.
+- Ten concurrent buyers competing for five seats reportedly produced exactly five successful purchases.
+- Concurrent cancellations reportedly restored inventory exactly once.
+- Backend production dependencies reportedly have zero security advisories.
+- Development dependencies reportedly have 18 moderate findings.
+- Hosted GitHub Actions execution remains unverified.
+- Public deployment remains unverified.
+- Conversation exports and personal review remain incomplete.
+
+Treat every reported result as an unverified claim until independently reproduced.
+
+## 3. Non-negotiable engineering rules
+
+- Read the original assessment brief completely before making any changes.
+- Never silently reinterpret assessment requirements.
+- Never fabricate test results, screenshots, conversation exports, commit history, security findings, or verification evidence.
+- Never manufacture retrospective TDD commits.
+- Never weaken assertions, remove failing tests, suppress errors, or modify coverage exclusions to improve reported metrics.
+- Never expose secrets, credentials, personal information, or private administrator configuration.
+- Never introduce unnecessary architectural complexity.
+- Never perform destructive database operations against existing user data.
+- Never rewrite existing Git history.
+- Never force-push.
+- Never claim that hosted CI or deployment succeeded without actual evidence.
+- Never impersonate the candidate or fabricate their personal review.
+- Never push to a remote repository, deploy publicly, or create paid infrastructure without explicit approval.
+- Preserve the existing application behavior unless a verified defect or assessment requirement justifies a change.
+
+Correctness takes priority over appearance. Evidence takes priority over confidence.
+
+## 4. Multi-agent engineering review
+
+If parallel agents or subagents are available, delegate independent reviews to the following specialists:
+
+Agent 1 — Backend Architecture and Business Logic
+
+Agent 2 — PostgreSQL, Transactions and Concurrency
+
+Agent 3 — Application Security and Dependency Risk
+
+Agent 4 — Frontend Architecture, Accessibility and UX
+
+Agent 5 — Test Quality, Mutation Resistance and TDD
+
+Agent 6 — Docker, CI/CD and Reproducibility
+
+Agent 7 — Assessment Compliance and Documentation
+
+Agent 8 — Adversarial Technical Hiring Reviewer
+
+Run independent investigations in parallel wherever practical.
+
+Agents must not simultaneously modify the same files. Prefer read-only investigations initially.
+
+Every agent must return:
+
+- Finding identifier.
+- Severity.
+- Exact file and line reference.
+- Reproduction procedure.
+- Expected behavior.
+- Actual behavior.
+- Business or engineering impact.
+- Recommended minimal correction.
+- Evidence supporting the finding.
+- Confidence and remaining uncertainty.
+
+The primary agent must reconcile contradictory findings and independently validate every critical or high-severity issue.
+
+Do not fabricate agent execution if subagent functionality is unavailable.
+
+## 5. Phase One — Repository reconnaissance
+
+Before touching implementation files, inspect:
+
+- Original assessment brief.
+- README.
+- Requirements traceability matrix.
+- Existing verification reports.
+- Concurrency reports.
+- Test files.
+- Git history.
+- Docker configuration.
+- CI/CD workflows.
+- Database schema and migrations.
+- Environment variable configuration.
+- Conversation archive inventory.
+
+Establish the exact application contract.
+
+Document:
+
+- Intended users and roles.
+- Authentication and authorization boundaries.
+- Booking lifecycle.
+- Cancellation lifecycle.
+- Event lifecycle.
+- Inventory invariants.
+- Transaction boundaries.
+- Persistence guarantees.
+- External dependencies.
+- Expected failure behavior.
+
+Produce a concise architecture map showing the request lifecycle from browser to API, business logic, transaction, database, and response.
+
+Record the current Git status, commit hash, runtime versions, dependency versions, and baseline environment.
+
+Do not begin implementation during reconnaissance.
+
+## 6. Phase Two — Assessment requirement traceability
+
+Read the original assessment requirements line by line.
+
+Independently audit the existing 433-item requirements matrix.
+
+For every actual assessment requirement, establish:
+
+Requirement → Implementation → Automated test → Reproducible evidence → Status.
+
+Use these statuses:
+
+- PASS
+- FAIL
+- PARTIAL
+- NOT VERIFIED
+- NOT APPLICABLE
+
+Distinguish mandatory requirements from optional improvements and internally derived engineering requirements.
+
+Do not count duplicate or artificially subdivided requirements as independent achievements.
+
+Verify assessment expectations concerning:
+
+- Functional correctness.
+- Full-stack implementation.
+- Test-driven development.
+- Git commit quality.
+- AI collaboration transparency.
+- Documentation.
+- Setup reproducibility.
+- Submission format.
+- Conversation history.
+- Candidate understanding.
+
+Identify anything that could cause rejection even if the application works perfectly.
+
+## 7. Phase Three — Backend correctness audit
+
+Trace every important API endpoint from request entry to database mutation.
+
+Review:
+
+- Input validation.
+- Authentication middleware.
+- Authorization middleware.
+- Business logic.
+- Database access.
+- Transaction handling.
+- Error propagation.
+- HTTP status codes.
+- Response consistency.
+- Logging.
+- Resource cleanup.
+
+Investigate realistic failure cases:
+
+- Invalid event identifiers.
+- Invalid booking identifiers.
+- Malformed request bodies.
+- Negative quantities.
+- Zero quantities.
+- Fractional quantities.
+- Excessively large quantities.
+- Missing authentication.
+- Expired or invalid credentials.
+- Unauthorized administrator operations.
+- Booking another user's resources.
+- Cancelling another user's booking.
+- Booking unavailable events.
+- Booking past events where prohibited.
+- Repeated cancellation.
+- Duplicate requests.
+- Database constraint violations.
+- Unexpected database failures.
+
+Derive expected behavior from the assessment contract and documented application behavior.
+
+Do not invent new business requirements merely to increase test counts.
+
+## 8. Phase Four — PostgreSQL and concurrency engineering
+
+Treat ticket inventory correctness as the highest-risk business invariant.
+
+Investigate whether the implementation guarantees:
+
+- Available inventory never becomes negative.
+- Confirmed bookings cannot exceed event capacity.
+- A successful purchase persists its booking and inventory mutation atomically.
+- Failed purchases leave no partial state.
+- Cancellation restores inventory exactly once.
+- Repeated cancellation cannot inflate inventory.
+- Concurrent operations cannot create inconsistent booking states.
+- Authorization remains correct during concurrent requests.
+
+Inspect the actual transaction implementation.
+
+Determine:
+
+- Transaction isolation level.
+- Lock acquisition behavior.
+- Atomic update conditions.
+- Database constraints.
+- Rollback behavior.
+- Deadlock exposure.
+- Connection pool behavior.
+- Potential time-of-check/time-of-use vulnerabilities.
+
+Run independently reproducible concurrency scenarios against an isolated real PostgreSQL database.
+
+Include, where applicable:
+
+1. Ten buyers competing for five tickets.
+2. One hundred buyers competing for limited inventory.
+3. Multiple simultaneous cancellation requests.
+4. Purchase and cancellation occurring concurrently.
+5. Concurrent requests from the same authenticated user.
+6. Transaction rollback following a controlled failure.
+7. Concurrent event updates and purchases.
+8. Repeated execution of critical race-condition scenarios.
+
+Use synchronization barriers or equivalent coordination where practical rather than relying on arbitrary sleep durations.
+
+Verify the final database state directly, not merely HTTP response counts.
+
+Record successful requests, rejected requests, persisted bookings, final inventory, and invariant violations.
+
+Distinguish empirical concurrency evidence from guarantees established by database semantics and implementation reasoning.
+
+Never claim that a finite stress test proves the absence of all race conditions.
+
+## 9. Phase Five — Adversarial test quality audit
+
+Existing coverage percentages are not proof of correctness.
+
+Evaluate whether the tests actually detect incorrect behavior.
+
+Inspect:
+
+- Assertion quality.
+- Test isolation.
+- Database fixture management.
+- Mock boundaries.
+- Negative-path coverage.
+- Edge cases.
+- Flaky behavior.
+- Hidden dependencies between tests.
+- False-positive tests.
+- Tests that verify implementation details rather than contracts.
+- Tests that could pass without executing the intended behavior.
+
+Perform controlled mutation testing or targeted behavioral mutation experiments in an isolated temporary worktree.
+
+Where applicable, deliberately introduce incorrect behavior such as:
+
+- Removing the inventory availability guard.
+- Removing ownership validation.
+- Removing administrator authorization.
+- Allowing repeated inventory restoration.
+- Removing transactional atomicity.
+- Accepting invalid ticket quantities.
+- Incorrectly mapping database errors to successful responses.
+
+Verify that the existing tests reject these mutations.
+
+Restore all mutations and confirm that no experimental changes remain in the submission branch.
+
+If a meaningful incorrect implementation survives the test suite, document the gap and add a regression test using genuine red-green-refactor discipline.
+
+Do not chase 100% coverage as a vanity metric.
+
+Prioritize meaningful behavioral verification.
+
+## 10. Phase Six — Application security review
+
+Perform a practical security review appropriate to the application's scope.
+
+Investigate:
+
+- Broken access control.
+- Insecure direct object references.
+- Authentication bypass.
+- Privilege escalation.
+- SQL injection.
+- Cross-site scripting.
+- Cross-site request forgery where relevant.
+- Credential storage.
+- Password hashing.
+- Token handling.
+- Sensitive data exposure.
+- Excessive error disclosure.
+- Unsafe CORS configuration.
+- Missing request validation.
+- Mass assignment.
+- Unsafe administrator provisioning.
+- Dependency vulnerabilities.
+- Secret leakage through Git history or logs.
+
+Review the reported 18 moderate development dependency findings individually.
+
+For each advisory, establish:
+
+- Affected package.
+- Installed version.
+- Dependency path.
+- Production or development classification.
+- Advisory identifier.
+- Vulnerable behavior.
+- Actual applicability to this project.
+- Available remediation.
+- Potential breaking changes.
+- Residual risk.
+
+Do not blindly execute `npm audit fix --force`.
+
+Apply dependency upgrades only when justified, compatible, and independently verified.
+
+Redact secrets from every generated report.
+
+## 11. Phase Seven — Frontend engineering and UX audit
+
+Review the actual running application using a real browser.
+
+Do not evaluate frontend quality exclusively through source code.
+
+Test:
+
+- Registration.
+- Sign-in.
+- Sign-out.
+- Event discovery.
+- Search.
+- Event details.
+- Booking.
+- Booking confirmation.
+- Booking history.
+- Cancellation.
+- Administrator event management.
+- Loading states.
+- Empty states.
+- Error states.
+- Expired sessions.
+- Network failures.
+- Rapid repeated interactions.
+- Page refresh.
+- Browser navigation.
+- Responsive layouts.
+
+Inspect desktop, tablet, and mobile viewport behavior.
+
+Review:
+
+- Keyboard navigation.
+- Focus management.
+- Form labels.
+- Semantic HTML.
+- Accessible error messages.
+- Color contrast.
+- Button disabled states.
+- Duplicate submission prevention.
+- Layout overflow.
+- Browser console errors.
+- Failed network requests.
+
+Preserve the existing Foyer visual identity.
+
+Do not redesign the entire interface unless a genuine usability defect requires correction.
+
+Capture real screenshots only after verifying the corresponding application state.
+
+## 12. Phase Eight — Architecture and maintainability review
+
+Review the codebase as if another engineering team must maintain it for the next three years.
+
+Investigate:
+
+- Separation of concerns.
+- Module boundaries.
+- Dependency direction.
+- Business logic duplication.
+- Error-handling consistency.
+- Type safety.
+- Naming quality.
+- Configuration management.
+- Unnecessary abstractions.
+- Dead code.
+- Over-engineering.
+- Database query efficiency.
+- Index suitability.
+- Pagination where required.
+- Connection lifecycle.
+- Logging quality.
+- Testability.
+
+For each significant architectural decision, explain:
+
+- Why the current approach exists.
+- What alternative was available.
+- Why the chosen approach is appropriate.
+- What limitations remain.
+- At what scale the decision should be reconsidered.
+
+Do not introduce Kubernetes, Kafka, microservices, Redis, event sourcing, or other infrastructure simply to demonstrate technical knowledge.
+
+A well-designed application with appropriate complexity is preferable to an unnecessarily distributed system.
+
+## 13. Phase Nine — Docker and clean-clone reproducibility
+
+Create an isolated clean clone or temporary worktree.
+
+Verify that a new evaluator can follow the README without relying on undocumented local configuration.
+
+Test:
+
+- Dependency installation from lockfiles.
+- Docker image builds.
+- Docker Compose startup.
+- PostgreSQL readiness.
+- Database migrations.
+- Demo data initialization.
+- Application health checks.
+- Frontend accessibility.
+- API documentation accessibility.
+- Administrator provisioning.
+- Application shutdown and restart.
+- Data persistence after container replacement.
+- Recovery from failed startup.
+
+Verify that existing persistent data is not accidentally deleted.
+
+Run destructive scenarios only against explicitly isolated disposable volumes.
+
+Inspect:
+
+- Docker build context.
+- `.dockerignore`.
+- Image layering.
+- Runtime permissions.
+- Environment variable handling.
+- Exposed ports.
+- Health checks.
+- Startup ordering.
+- Build reproducibility.
+
+Record exact commands, exit codes, and observable outcomes.
+
+## 14. Phase Ten — CI/CD and Git history audit
+
+Inspect the committed GitHub Actions workflow.
+
+Verify:
+
+- Dependency installation.
+- Formatting checks.
+- Linting.
+- Type checking.
+- Backend unit tests.
+- PostgreSQL integration tests.
+- Frontend tests.
+- E2E tests where configured.
+- Production builds.
+- Coverage thresholds.
+- Failure propagation.
+- Service container readiness.
+- Workflow permissions.
+- Secret handling.
+
+Run equivalent checks locally.
+
+Clearly distinguish local workflow-equivalent verification from actual hosted GitHub Actions execution.
+
+Audit all 63 existing commits for:
+
+- Meaningful commit messages.
+- Required AI co-author attribution.
+- Logical change boundaries.
+- Genuine TDD evidence.
+- Accidental secrets.
+- Unrelated files.
+- Generated artifacts.
+- Suspicious retrospective history.
+
+Specifically investigate the reported failing purchase tests in `6489b1b` and passing implementation in `0241951`.
+
+Where practical, reproduce the red and green states in isolated worktrees.
+
+Do not modify existing history to manufacture a cleaner development narrative.
+
+All new commits must preserve the required attribution convention.
+
+## 15. Phase Eleven — Conversation archive compliance
+
+This is a mandatory submission concern.
+
+Inspect `prompts/README.md` and the original assessment instructions.
+
+Identify the exact required AI conversation records:
+
+- Main development conversation.
+- Workstream one.
+- Workstream two.
+- Workstream three.
+- Any additional AI interactions required by the assessment.
+
+If genuine conversation exports are accessible through supported mechanisms, preserve them faithfully.
+
+Do not summarize them as a substitute for complete records unless the assessment explicitly permits that.
+
+Do not invent missing messages.
+
+Do not generate synthetic transcripts.
+
+Do not remove unsuccessful approaches merely to make the development process look better.
+
+If any export requires manual user action, provide:
+
+- Exact conversation to export.
+- Required file format.
+- Expected destination path.
+- Suggested filename.
+- Verification procedure.
+- Reason the agent cannot complete it independently.
+
+Keep missing conversation records explicitly marked as submission blockers.
+
+Never mark this phase complete without the required genuine records.
+
+## 16. Phase Twelve — Candidate personal review and ownership
+
+Prepare a structured personal review checklist for Nitish Kumar Choudhary.
+
+The candidate must personally verify and understand:
+
+- Overall architecture.
+- Authentication flow.
+- Authorization model.
+- Database schema.
+- Booking transaction.
+- Inventory consistency.
+- Cancellation idempotency.
+- Concurrency behavior.
+- Test strategy.
+- TDD history.
+- Docker setup.
+- CI/CD workflow.
+- Security decisions.
+- AI-generated code review.
+- Known limitations.
+
+For each topic, provide:
+
+- Relevant source files.
+- Relevant tests.
+- What the candidate should inspect.
+- One realistic interview question.
+- The engineering reasoning the candidate should be able to explain.
+
+Do not claim the candidate completed this review.
+
+Do not sign any personal declaration on the candidate's behalf.
+
+Generate a review template containing unchecked items and clearly marked sections for the candidate's own observations.
+
+## 17. Phase Thirteen — Defect remediation protocol
+
+For every verified defect, follow this sequence:
+
+1. Understand the existing contract.
+2. Reproduce the failure.
+3. Record expected versus actual behavior.
+4. Identify the root cause.
+5. Classify the failure.
+6. Write a failing regression test.
+7. Confirm the test fails for the intended reason.
+8. Implement the smallest correct fix.
+9. Confirm the regression test passes.
+10. Run relevant integration tests.
+11. Run the complete verification suite.
+12. Review the final diff.
+13. Commit the change with appropriate attribution.
+
+Do not bundle unrelated changes into a single commit.
+
+Prioritize:
+
+P0 — Security compromise, data corruption, or assessment-invalidating failure.
+
+P1 — Broken mandatory functionality, incorrect transactions, authorization failures, or non-reproducible setup.
+
+P2 — Meaningful reliability, maintainability, accessibility, or test-quality defects.
+
+P3 — Optional polish and minor improvements.
+
+Fix verified P0 and P1 issues.
+
+Address P2 issues when justified by scope and risk.
+
+Document P3 issues rather than endlessly expanding the project.
+
+## 18. Phase Fourteen — Final verification
+
+After remediation, execute the complete verification pipeline from a clean state.
+
+Verify:
+
+- Backend unit tests.
+- Real PostgreSQL integration tests.
+- Frontend tests.
+- Chromium E2E tests.
+- Concurrency scenarios.
+- Formatting.
+- Linting.
+- Type checking.
+- Production builds.
+- Dependency security audit.
+- Docker clean-clone setup.
+- Database persistence.
+- Git cleanliness.
+- Assessment traceability.
+- Documentation accuracy.
+- Conversation archive completeness.
+
+Report actual results.
+
+Do not reuse the previously reported 116 passing tests or coverage percentages unless independently confirmed.
+
+Record skipped, failed, retried, and flaky tests explicitly.
+
+Every claimed success must have supporting evidence.
+
+## 19. Required deliverables
+
+Create or update the following files where appropriate, respecting existing repository conventions:
+
+`reports/final-engineering-audit.md`
+
+`reports/final-verification.md`
+
+`reports/security-audit.md`
+
+`reports/concurrency.md`
+
+`reports/test-quality-audit.md`
+
+`reports/submission-readiness.md`
+
+`docs/requirements-traceability.md`
+
+`docs/architecture-decisions.md`
+
+`docs/personal-review-checklist.md`
+
+`docs/interview-notes.md`
+
+`prompts/README.md`
+
+Avoid duplicating existing reports unnecessarily.
+
+Every report must distinguish verified facts, engineering conclusions, assumptions, and unresolved limitations.
+
+Do not create documentation solely to increase the repository's apparent size.
+
+## 20. Final technical interview preparation
+
+Act as an Incubyte technical interviewer reviewing this repository.
+
+Prepare at least 25 project-specific technical questions covering:
+
+- Architecture.
+- TDD.
+- Clean code.
+- PostgreSQL.
+- Transactions.
+- Race conditions.
+- Authentication.
+- Authorization.
+- Idempotency.
+- API design.
+- Testing strategy.
+- Dependency security.
+- Docker.
+- CI/CD.
+- AI collaboration.
+- Trade-offs.
+- Scalability.
+- Failure recovery.
+
+Include follow-up questions that challenge superficial understanding.
+
+Ground explanations in the actual implementation, with source file references.
+
+Do not invent implementation details or capabilities.
+
+The candidate should be able to defend every important engineering decision without relying on memorized generic answers.
+
+## 21. Final submission gate
+
+Classify the repository using exactly one of these statuses:
+
+- READY FOR SUBMISSION
+- CONDITIONALLY READY — USER ACTION REQUIRED
+- NOT READY — ENGINEERING BLOCKERS
+
+A repository cannot be marked READY FOR SUBMISSION if:
+
+- Mandatory assessment requirements remain unverified.
+- Critical or high-severity defects remain unresolved.
+- Required tests fail.
+- Clean-clone setup fails.
+- Required conversation exports are missing.
+- Mandatory candidate review is incomplete.
+- Required submission artifacts are missing.
+
+Hosted CI and public deployment should be treated as mandatory blockers only if the assessment explicitly requires them.
+
+Do not use an arbitrary numerical readiness score as a substitute for evidence.
+
+## 22. Final response format
+
+Return a concise but technically rigorous engineering handoff containing:
+
+1. Executive verdict.
+2. Baseline versus final verification results.
+3. Confirmed defects and their severity.
+4. Root causes and implemented fixes.
+5. New regression tests.
+6. Database concurrency evidence.
+7. Security findings and residual risks.
+8. Assessment compliance status.
+9. Git status and final commit hash.
+10. New commits created.
+11. Documentation and evidence paths.
+12. Remaining user actions.
+13. Exact commands for final submission.
+14. Explicit limitations and unverified claims.
+
+For every remaining blocker, explain precisely what must happen to resolve it.
+
+Prepare the final submission bundle only after mandatory prerequisites are satisfied. Otherwise, provide the exact commands the candidate must execute once those prerequisites are complete.
+
+Do not submit the assessment on the candidate's behalf.
+
+## 23. Execution instruction
+
+Begin immediately.
+
+Use available agents, terminal commands, repository inspection, database queries, browser automation, test execution, Git analysis, and security tooling wherever appropriate.
+
+Do not stop after producing a theoretical review plan.
+
+Execute the investigation, independently reproduce the evidence, remediate verified defects, and produce the final engineering handoff.
+
+Ask the candidate only when genuine human action, unavailable credentials, missing conversation records, or explicit approval is required.
+
+Your standard is not:
+
+"The application works on my machine."
+
+Your standard is:
+
+"An independent engineer can reproduce the application, verify its behavior, understand its architectural decisions, inspect its development history, and evaluate its assessment compliance without trusting unsupported claims."
+
+Make Foyer defensible under a rigorous senior engineering review, not merely impressive during a demonstration.

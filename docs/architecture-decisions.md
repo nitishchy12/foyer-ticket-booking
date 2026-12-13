@@ -1,0 +1,36 @@
+# Architecture under review
+
+The [initial decision record](decisions.md) captures the development choices. This review traces one purchase through the system, then identifies what would justify changing each choice.
+
+```mermaid
+sequenceDiagram
+    actor A as Attendee
+    participant B as React
+    participant H as Express
+    participant P as PostgreSQL
+    A->>B: Confirm quantity
+    B->>H: POST /api/events/:id/book with bearer token
+    H->>P: Read verified subject's current account
+    H->>P: Begin transaction, lock event, reread row
+    H->>H: Check visibility, start time and available seats
+    H->>P: Deduct seats, insert receipt and commit
+    P-->>H: Committed purchase
+    H-->>B: 201 with ID, historical details and total
+    B->>H: Refresh affected catalog and booking queries
+```
+
+If the transaction fails, its writes roll back. A lost HTTP response *after* commit leaves a valid purchase in history. A second purchase request can buy additional tickets. Archived shows leave discovery, and an owner can still cancel before the event's current start. The current account role gates administration. Cancellation also checks the booking owner and status while holding the event lock. [Purchase and cancellation](../apps/api/src/bookings.ts) · [Authentication](../apps/api/src/auth.ts) · [Catalog](../apps/api/src/events.ts)
+
+| Decision | Why it fits this contract | Alternative and when to revisit |
+|---|---|---|
+| One Express deployment, feature modules, one PostgreSQL writer | Seats and receipts have one commit boundary. The injected clock gives deterministic start-time tests. Prisma handles ordinary access and parameterized raw SQL expresses the row lock. | Separate inventory and order services would require cross-service recovery. Consider separate read workloads if measurement shows reads starving writes. [Application](../apps/api/src/app.ts) · [Database and clock dependencies](../apps/api/src/shared.ts) |
+| Serialize writes to each event | The locking read establishes the latest committed inventory before checks and calculation. The short transaction has a single event parent. Cancellation resolves its parent ID first and rereads the booking after locking. | An atomic conditional update can reduce round trips but must still create the receipt in the same transaction and recover meaningful conflict causes. Measure hot-event lock waits, pool acquisition delays and timeouts before changing this protocol. [Lock](../apps/api/src/shared.ts) · [Audited scenarios and pool limits](../reports/concurrency.md) |
+| Row constraints plus an application-wide write protocol | A row check bounds availability between zero and capacity. Capacity grows alongside availability on add-seats. `available + sum(confirmed quantities) = capacity` follows from initial capacity and each supported transition. | A write to just the counter outside these operations could violate conservation while passing its row check. If a second writer is introduced, share the transition, restrict table access or enforce it in a stored procedure. [Migration](../apps/api/prisma/migrations/202612110001_initial/migration.sql) · [Inventory operations](../apps/api/src/events.ts) |
+| Archive the event and store a JSONB purchase snapshot | Foreign keys retain the parent identity. Read history after a rename and it returns the purchased name. Read eligibility after rescheduling and it uses the new start. Snapshot immutability is an application convention. | Full event versioning would also support historical catalog queries and audit trails. Consider it if users need the complete edit sequence, including changes when nobody booked. [History service](../apps/api/src/bookings.ts) · [History test](../apps/api/tests/history.test.cjs) |
+| Exact decimal money and millisecond timestamps | SQL checks the product independently. The local 32-digit multiplication handles the maximum supported price and quantity. Prices cross the API as decimal strings. The injected server clock is read after a lock wait. | Integer paise with sufficiently wide arithmetic is also exact. An explicit currency and rounding model would be needed for multiple currencies, fees or discounts. Multiple API hosts also require a defined clock-skew tolerance at the start boundary. [Pricing](../apps/api/src/bookings.ts) · [Precision test](../apps/web/tests/precision.test.ts) |
+| Short-lived bearer tokens, current database role and tab-scoped storage | Refresh retains a signed-in tab. Database role lookup applies current privileges even when the token was issued earlier. Browser logout clears local state. A copied token remains valid until expiry or signing-key rotation, subject to the account still existing. | An HttpOnly cookie session could limit token exposure to scripts and would need explicit CSRF and cookie policy. Shared session revocation would matter if the product promised immediate cross-device logout. [Auth](../apps/api/src/auth.ts) · [Client](../apps/web/src/lib/api.ts) |
+| Offset pages, stable tie-break and a repeatable-read catalog | List and count share a database snapshot. Sorting by start then ID resolves equal start times. The catalog index follows deletion visibility, start time and ID. Owned history uses an owner/time/ID index and currently returns all of the owner's bookings. | Offset pages can shift between separate calls. Inspect plans and latency for deep pages, partial-text searches and long booking histories. Consider cursor pagination or targeted search indexes when observed workloads require them. [Catalog query](../apps/api/src/events.ts) · [Indexes](../apps/api/prisma/migrations/202612110001_initial/migration.sql) |
+| Confirm mutations on the server and reload affected client queries | A purchase receipt appears after a successful API response. Refetching reduces stale inventory across views. Other clients can still book the last seat while a dialog is open. | Push updates might improve availability hints in busy sales. They would still require the purchase-time database checks. An account-scoped operation key and a result stored transactionally would be needed to replay a purchase safely after a lost response. [Booking dialog](../apps/web/src/events/BookingDialog.tsx) · [Invalidation](../apps/web/src/components/Shared.tsx) |
+| Local Compose ingress, database volume and migrations at startup | Nginx serves the SPA and forwards API requests under one origin. The database is private to the stack. Recreating containers with the same volume preserves rows. A smoke test constructs an independent stack to exercise the deployment path. | Internet hosting requires a separate operational decision about TLS, backups and restore drills, credential scope and migrations during rollout. A single API process also has a process-local auth rate limiter. Review database privileges and rate limiting before horizontal rollout. [Compose](../compose.yaml) · [Smoke test](../e2e/compose-smoke.mjs) · [Security review](../reports/security-audit.md) |
+
+The code and tests establish the behavior above for the documented local stack and supported writers. The scale triggers are engineering judgments. The project has no measured production traffic profile, failover objective or hot-event throughput target.
