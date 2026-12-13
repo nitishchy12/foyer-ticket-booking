@@ -1,4 +1,6 @@
-# Verification summary
+# Development verification summary
+
+The [December 13 engineering audit](final-engineering-audit.md) and [final verification](final-verification.md) cover the subsequent corrective work. Counts below refer to the original development baseline.
 
 Foyer was exercised on December 11, 2026 (IST) with Node 24.18.0, PostgreSQL 16.16, Docker Engine 29.1.3, Docker Compose 5.3.1 and Chromium through Playwright 1.66.0. The final application and test code is present at Git revision `6a0af5c`. Later commits record evidence and documentation.
 

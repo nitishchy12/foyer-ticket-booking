@@ -1,0 +1,238 @@
+{
+  "revision": "b0b1a5f15ce277d4b8fbe42c761e225363cfd711",
+  "dateIST": "2026-12-13",
+  "exitCodes": {
+    "api-install": 0,
+    "web-install": 0,
+    "e2e-install": 0,
+    "api-build": 0,
+    "api-migrate": 0,
+    "api-format": 0,
+    "api-lint": 0,
+    "api-typecheck": 0,
+    "api-coverage": 0,
+    "inventory": 0,
+    "web-format:check": 0,
+    "web-lint": 0,
+    "web-typecheck": 0,
+    "web-coverage": 0,
+    "web-build": 0,
+    "browser": 0,
+    "compose": 0
+  },
+  "versions": {
+    "apps/api": {
+      "express": "5.3.0",
+      "@prisma/client": "7.10.1",
+      "pg": "8.23.1",
+      "argon2": "0.45.2",
+      "pino": "10.4.0",
+      "zod": "4.6.7",
+      "typescript": "5.9.3",
+      "jest": "30.5.2"
+    },
+    "apps/web": {
+      "react": "19.3.1",
+      "vite": "8.4.2",
+      "tailwindcss": "4.3.5",
+      "vitest": "5.1.2"
+    },
+    "e2e": {
+      "@playwright/test": "1.66.0",
+      "@axe-core/playwright": "4.14.1"
+    }
+  },
+  "suiteOutput": {
+    "api-coverage": [
+      "Test Suites: 8 passed, 8 total",
+      "Tests:       94 passed, 94 total"
+    ],
+    "web-coverage": [
+      "Test Files  5 passed (5)",
+      "Tests  21 passed (21)"
+    ],
+    "inventory": [
+      "Test Suites: 1 passed, 1 total",
+      "Tests:       6 passed, 6 total"
+    ]
+  },
+  "coverage": {
+    "api": {
+      "lines": {
+        "total": 303,
+        "covered": 287,
+        "skipped": 0,
+        "pct": 94.71
+      },
+      "statements": {
+        "total": 321,
+        "covered": 303,
+        "skipped": 0,
+        "pct": 94.39
+      },
+      "functions": {
+        "total": 74,
+        "covered": 66,
+        "skipped": 0,
+        "pct": 89.18
+      },
+      "branches": {
+        "total": 116,
+        "covered": 108,
+        "skipped": 0,
+        "pct": 93.1
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": "Unknown"
+      }
+    },
+    "web": {
+      "lines": {
+        "total": 246,
+        "covered": 230,
+        "skipped": 0,
+        "pct": 93.49
+      },
+      "statements": {
+        "total": 261,
+        "covered": 242,
+        "skipped": 0,
+        "pct": 92.72
+      },
+      "functions": {
+        "total": 104,
+        "covered": 92,
+        "skipped": 0,
+        "pct": 88.46
+      },
+      "branches": {
+        "total": 317,
+        "covered": 290,
+        "skipped": 0,
+        "pct": 91.48
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    }
+  },
+  "playwright": {
+    "stats": {
+      "startTime": "2026-12-13T06:49:03.012Z",
+      "duration": 16870.425,
+      "expected": 7,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "guest registers, signs in, filters the live catalog, buys two tickets and cancels",
+        "attempts": [
+          {
+            "status": "passed",
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "administrator creates, edits, increases capacity and archives an event",
+        "attempts": [
+          {
+            "status": "passed",
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "ordinary attendees cannot reach event administration from the browser or API",
+        "attempts": [
+          {
+            "status": "passed",
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "last ticket can be purchased once and the sold-out event stays listed",
+        "attempts": [
+          {
+            "status": "passed",
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "mobile navigation, filters and booking work by keyboard without critical accessibility violations",
+        "attempts": [
+          {
+            "status": "passed",
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "rapid confirmation of one order persists a single two-ticket purchase",
+        "attempts": [
+          {
+            "status": "passed",
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "rapid submission of one seat addition increases capacity once",
+        "attempts": [
+          {
+            "status": "passed",
+            "retry": 0
+          }
+        ]
+      }
+    ]
+  },
+  "npmAudit": {
+    "api": {
+      "info": 0,
+      "low": 0,
+      "moderate": 18,
+      "high": 0,
+      "critical": 0,
+      "total": 18
+    },
+    "runtime": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "web": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "e2e": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "containerObservations": [
+    "Chromium rendered the interactive Swagger operation list and the production SPA receipt after sign-in.",
+    "Production assets, OpenAPI, Swagger, readiness, private admin provisioning, demo data, registration and booking verified. User and booking IDs persisted across compose down/up; cancellation restored the original inventory."
+  ]
+}

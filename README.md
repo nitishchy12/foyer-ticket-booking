@@ -124,6 +124,8 @@ Cancellation reads the immutable parent ID, acquires the same event lock, reread
 
 ## Verification
 
+For the December 13 submission decision and the latest test and coverage counts, use the [final engineering audit](reports/final-engineering-audit.md) and [verification results](reports/final-verification.md). The figures below preserve the development baseline.
+
 On December 11, 2026, all 92 backend tests, 19 frontend tests and five Chromium journeys passed. The five-seat contention test persisted exactly five bookings and returned five conflicts across ten simultaneous buyers.
 
 | Suite | Statements | Lines | Branches |
@@ -167,7 +169,7 @@ Nitish supplied the assessment requirements, tooling and working rules. Codex tr
 
 Independent review caught a real high-value order that the initial tests missed. A purchase for 999,999,999 tickets at ₹9,999,999,999.99 returned HTTP 500 because the calculation lost one paisa before insertion. Commit `b594944` records the failing request, and `11537c0` uses local 32-digit precision for that multiplication. A separate component regression caught loss of display precision. This illustrates the value of testing generated code against both the actual database and the browser.
 
-No personal code change, manual review or interview reflection by Nitish has been recorded. Nitish should add his own review and explain the transaction and pricing tests before submitting. The original assessment attachment is in [prompts](prompts/). The complete native conversation export must be added after this session ends. The repository is unpublished.
+No personal code change, manual review or interview reflection by Nitish has been recorded. Nitish should add his own review and explain the transaction and pricing tests before submitting. The original assessment attachment is in [prompts](prompts/). The December 11–13 audit also used Codex specialist workstreams to review security, PostgreSQL contention, test sensitivity, browser behavior, CI and the employer brief. Two independent Chromium runs caught a repeat-confirmation bug despite the earlier green tests. The audit added real-database regression cases for purchases and seat additions. Original user-visible conversation exports and the candidate’s personal reflection are outstanding. [Archive inventory](prompts/README.md) · [Personal review checklist](docs/personal-review-checklist.md) The repository is unpublished.
 
 ## Troubleshooting
 
