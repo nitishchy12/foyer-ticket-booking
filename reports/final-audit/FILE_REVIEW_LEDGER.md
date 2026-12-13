@@ -101,10 +101,10 @@ The open column names residual limitations or points to the report that states t
 | [e2e/playwright.config.ts](../../e2e/playwright.config.ts) | Engine, worker, failure artifact, test service and retry settings | — |
 | [e2e/run.mjs](../../e2e/run.mjs) | Schema allocation, migration, seed, isolated runner and cleanup | — |
 | [e2e/tests/booking.spec.ts](../../e2e/tests/booking.spec.ts) | Seven real workflows including sellout, roles, keyboard and duplicate writes | — |
-| [prompts/README.md](../../prompts/README.md) | Archive inventory for main, development and review sessions | Complete originals outstanding |
-| [prompts/assessment.txt](../../prompts/assessment.txt) | Original instruction artifact compared with audit scope; attachment provenance | This is an input, remaining conversations listed in inventory |
-| [prompts/final-audit-request.txt](../../prompts/final-audit-request.txt) | Original instruction artifact compared with audit scope; attachment provenance | This is an input, remaining conversations listed in inventory |
-| [prompts/l5-audit-request.txt](../../prompts/l5-audit-request.txt) | Original instruction artifact compared with audit scope; attachment provenance | This is an input, remaining conversations listed in inventory |
+| [docs/ai-usage/README.md](../../docs/ai-usage/README.md) | Archive inventory for main, development and review sessions | Complete originals outstanding |
+| [docs/ai-usage/assessment.txt](../../docs/ai-usage/assessment.txt) | Original instruction artifact compared with audit scope; attachment provenance | This is an input, remaining conversations listed in inventory |
+| [prompts/final-audit-request.txt](../../docs/ai-usage/final-audit-request.txt) | Original instruction artifact compared with audit scope; attachment provenance | This is an input, remaining conversations listed in inventory |
+| [prompts/l5-audit-request.txt](../../docs/ai-usage/l5-audit-request.txt) | Original instruction artifact compared with audit scope; attachment provenance | This is an input, remaining conversations listed in inventory |
 | [reports/api-checks.txt](../../reports/api-checks.txt) | Historical API command and exit evidence | Retained historical snapshot |
 | [reports/backend-audit.md](../../reports/backend-audit.md) | Per-endpoint checks and transaction review | Retained historical snapshot |
 | [reports/backend-coverage.json](../../reports/backend-coverage.json) | Historical per-file coverage counters, JSON parsed | — |

@@ -39,6 +39,6 @@ The original brief was compared to the committed attachment. The Git messages we
 
 ## Submission state
 
-The application can be run and reviewed locally. Original user-visible exports of the main conversation and its three workstreams still require candidate access. The original attachment is retained under [prompts](../prompts/). The candidate also needs to record any review or changes personally performed. Final packaging follows those commits, as specified in the brief. The [README](../README.md#submission) includes the bundle creation and restore commands.
+The application can be run and reviewed locally. Original user-visible exports of the main conversation and its three workstreams still require candidate access. The original attachment is retained under [prompts](../docs/ai-usage/). The candidate also needs to record any review or changes personally performed. Final packaging follows those commits, as specified in the brief. The [README](../README.md#submission) includes the bundle creation and restore commands.
 
 The GitHub Actions workflow is committed. No hosted run or public deployment has been verified. No deployment provider credentials or managed database were configured for this project. A production deployment requires an approved host, HTTPS, persistent database, secrets and post-deployment verification. [Requirements matrix](../docs/requirements-traceability.md)

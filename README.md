@@ -171,7 +171,7 @@ Nitish supplied the assessment requirements, tooling and working rules. Codex tr
 
 Independent review caught a real high-value order that the initial tests missed. A purchase for 999,999,999 tickets at ₹9,999,999,999.99 returned HTTP 500 because the calculation lost one paisa before insertion. Commit `b594944` records the failing request, and `11537c0` uses local 32-digit precision for that multiplication. A separate component regression caught loss of display precision. This illustrates the value of testing generated code against both the actual database and the browser.
 
-No personal code change, manual review or interview reflection by Nitish has been recorded. Nitish should add his own review and explain the transaction and pricing tests before submitting. The original assessment attachment is in [prompts](prompts/). The December 11–13 audit also used Codex specialist workstreams to review security, PostgreSQL contention, test sensitivity, browser behavior, CI and the employer brief. Two independent Chromium runs caught a repeat-confirmation bug despite the earlier green tests. The audit added real-database regression cases for purchases and seat additions. Original user-visible conversation exports and the candidate’s personal reflection are outstanding. [Archive inventory](prompts/README.md) · [Personal review checklist](docs/personal-review-checklist.md) The repository is unpublished.
+No personal code change, manual review or interview reflection by Nitish has been recorded. Nitish should add his own review and explain the transaction and pricing tests before submitting. The original assessment attachment is in [AI usage archive](docs/ai-usage/). The December 11–13 audit also used Codex specialist workstreams to review security, PostgreSQL contention, test sensitivity, browser behavior, CI and the employer brief. Two independent Chromium runs caught a repeat-confirmation bug despite the earlier green tests. The audit added real-database regression cases for purchases and seat additions. Original user-visible conversation exports and the candidate’s personal reflection are outstanding. [Archive inventory](docs/ai-usage/README.md) · [Personal review checklist](docs/personal-review-checklist.md) The repository is unpublished.
 
 A separate December 13, 2026 session, run with Claude Code (Claude Sonnet 5), resumed this branch and found three further real defects through browser and component tests: a dropped booking response left the confirm button re-enterable even though the server had already committed the purchase; Back/reload silently discarded an applied catalog search; and a slow sign-in response could land after a newer registration and overwrite the just-created session. Each was reproduced, given a failing regression test, and fixed — commits `f0c6443` and `caf633e`. The same session independently re-ran the existing PostgreSQL concurrency/ledger/functional audits (unchanged, still pass), built and smoke-tested the production Docker Compose stack, mutation-tested the three new fixes by disabling each one in turn and confirming its regression test failed, and found and fixed a real 320px layout overflow plus a missing favicon. This paragraph is written by Claude, not Codex, to keep the two tools' attributions distinct.
 
@@ -182,7 +182,7 @@ A separate December 13, 2026 session, run with Claude Code (Claude Sonnet 5), re
 - A tab returns to sign-in? The session expires after one hour. Sign in again.
 - API fails readiness? Inspect `docker compose ps` and `docker compose logs api db`. Confirm the database credentials match the existing volume and migrations succeeded.
 - Browser tests cannot start? Check that ports 4101 and 4175 are free and Chromium is installed with its OS dependencies.
-- Submissions require original conversation records. Follow [the archive inventory](prompts/README.md) before creating a final bundle or authorizing publication.
+- Submissions require original conversation records. Follow [the archive inventory](docs/ai-usage/README.md) before creating a final bundle or authorizing publication.
 
 ## Submission
 
@@ -194,7 +194,7 @@ git bundle verify Nitish-Kumar-Choudhary.bundle
 restored=$(mktemp -d)
 git clone --branch main Nitish-Kumar-Choudhary.bundle "$restored/foyer"
 git -C "$restored/foyer" fsck --full
-git -C "$restored/foyer" ls-tree --name-only HEAD prompts apps docs reports
+git -C "$restored/foyer" ls-tree --name-only HEAD docs apps reports
 ```
 
 The alternative is a public GitHub repository after candidate approval and an export privacy review. Hosted CI and an Internet-facing deployment have no recorded run or URL.

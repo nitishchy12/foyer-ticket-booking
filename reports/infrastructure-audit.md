@@ -48,7 +48,7 @@ dc down
 dc up -d --wait --wait-timeout 160
 dc exec -T db psql -U organiser -d tickets -Atc \
   'SELECT (SELECT id FROM review_marker), count(*) FROM "Event"'
-dc exec -T api sh -c 'test ! -d .git && test ! -e /app/.env && test ! -e /app/prompts && test ! -e node_modules/jest'
+dc exec -T api sh -c 'test ! -d .git && test ! -e /app/.env && test ! -e /app/docs/ai-usage && test ! -e node_modules/jest'
 ```
 
 Only the unique disposable project is removed by the cleanup trap. Normal project shutdown uses `docker compose down` to retain the named volume. A separate production smoke test exercises private administrator provisioning, registration, a real booking retained across replacement, cancellation, the compiled SPA in Chromium and interactive Swagger. The harness compares persistent IDs and restored seat counts. [Container smoke test](../e2e/compose-smoke.mjs#L85)
