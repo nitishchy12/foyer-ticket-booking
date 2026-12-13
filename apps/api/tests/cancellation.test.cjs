@@ -112,3 +112,35 @@ test("failure restoring inventory rolls the status change back", async () => {
     );
   }
 });
+
+test("cancellation requires JSON for a supplied body and permits a bodyless request", async () => {
+  const { user, event, booking } = await fixture();
+  const path = "/api/bookings/" + booking.id + "/cancel";
+  const auth = "Bearer " + token(user);
+  for (const chunked of [false, true]) {
+    const attempt = request(app)
+      .post(path)
+      .set("Authorization", auth)
+      .type("text");
+    if (chunked) {
+      attempt.set("Transfer-Encoding", "chunked");
+      attempt.write("change of plans");
+    } else {
+      attempt.send("change of plans");
+    }
+    const rejected = await attempt;
+    expect(rejected.status).toBe(400);
+    expect(rejected.body.error.code).toBe("VALIDATION_ERROR");
+    expect(await inventory(event.id)).toBe(3);
+    expect(
+      (await db.booking.findUniqueOrThrow({ where: { id: booking.id } }))
+        .status,
+    ).toBe("CONFIRMED");
+  }
+  const accepted = await request(app)
+    .post(path)
+    .set("Authorization", auth)
+    .expect(200);
+  expect(accepted.body.status).toBe("CANCELLED");
+  expect(await inventory(event.id)).toBe(5);
+});
