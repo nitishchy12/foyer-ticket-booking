@@ -30,9 +30,11 @@ test("exact inventory purchase stores the quantity and exact decimal price", asy
     totalPrice: "59.97",
     status: "CONFIRMED",
     cancelledAt: null,
+    bookedAt: NOW.toISOString(),
     event: { name: event.name },
   });
   const saved = await db.booking.findUniqueOrThrow({ where: { id: body.id } });
+  expect(saved.bookedAt).toEqual(NOW);
   expect(saved.totalPrice.toFixed(2)).toBe("59.97");
   expect(await remaining(event.id)).toBe(0);
   await book(user, event.id, { tickets: 1 }).expect(409);
