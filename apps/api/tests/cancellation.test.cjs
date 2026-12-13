@@ -144,3 +144,14 @@ test("cancellation requires JSON for a supplied body and permits a bodyless requ
   expect(accepted.body.status).toBe("CANCELLED");
   expect(await inventory(event.id)).toBe(5);
 });
+
+test("empty chunked cancellation restores the same inventory as an empty fixed-length request", async () => {
+  const { user, event, booking } = await fixture();
+  const accepted = await request(app)
+    .post("/api/bookings/" + booking.id + "/cancel")
+    .set("Authorization", "Bearer " + token(user))
+    .set("Transfer-Encoding", "chunked")
+    .expect(200);
+  expect(accepted.body.status).toBe("CANCELLED");
+  expect(await inventory(event.id)).toBe(5);
+});
