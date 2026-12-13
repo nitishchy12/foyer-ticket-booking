@@ -124,7 +124,7 @@ Cancellation reads the immutable parent ID, acquires the same event lock, reread
 
 ## Verification
 
-For the December 13 submission decision and the latest test and coverage counts, use the [final engineering audit](reports/final-engineering-audit.md) and [verification results](reports/final-verification.md). The figures below preserve the development baseline.
+For the December 13 submission decision and the latest test and coverage counts, use the [engineering scorecard](reports/final-audit/FINAL_ENGINEERING_AUDIT.md) and [execution results](reports/final-audit/TEST_EXECUTION_REPORT.md). The figures below preserve the development baseline.
 
 On December 11, 2026, all 92 backend tests, 19 frontend tests and five Chromium journeys passed. The five-seat contention test persisted exactly five bookings and returned five conflicts across ten simultaneous buyers.
 
