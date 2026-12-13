@@ -75,7 +75,8 @@ export function History({ token, userId }: { token: string; userId: string }) {
   });
   useEffect(() => {
     if (result.isSuccess)
-      for (const key of pendingPurchaseKeys(userId)) sessionStorage.removeItem(key);
+      for (const key of pendingPurchaseKeys(userId))
+        sessionStorage.removeItem(key);
   }, [result.isSuccess, userId]);
   const current = result.data?.find((b) => b.id === target?.id);
   const started = useStarted(current?.eventStartsAt);

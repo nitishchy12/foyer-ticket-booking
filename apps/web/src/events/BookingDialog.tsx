@@ -75,8 +75,8 @@ export function BookingDialog({
       {uncertain && !mutation.data ? (
         <div className="stack">
           <p role="alert" className="error">
-            We could not confirm your booking reached us. Check your bookings
-            to see if it went through before trying again.
+            We could not confirm your booking reached us. Check your bookings to
+            see if it went through before trying again.
           </p>
           <Link className="primary link-btn" to="/bookings" onClick={onClose}>
             Check my bookings

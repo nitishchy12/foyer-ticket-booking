@@ -32,7 +32,9 @@ export function AuthPage({
   const active = useRef(false);
   useEffect(() => {
     active.current = true;
-    return () => { active.current = false; };
+    return () => {
+      active.current = false;
+    };
   }, []);
   const [visible, setVisible] = useState(false);
   const schema = z.object({
@@ -59,12 +61,12 @@ export function AuthPage({
         ? values
         : { email: values.email, password: values.password };
       const session = sessionSchema.parse(
-          await request(
-            "/auth/" + (registering ? "register" : "login"),
-            undefined,
-            "POST",
-            payload,
-          ),
+        await request(
+          "/auth/" + (registering ? "register" : "login"),
+          undefined,
+          "POST",
+          payload,
+        ),
       );
       if (active.current) onSuccess(session);
     } catch (err) {

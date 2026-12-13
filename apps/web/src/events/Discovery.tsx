@@ -60,7 +60,13 @@ function EventCard({
     </article>
   );
 }
-export function Discovery({ token, userId }: { token: string; userId: string }) {
+export function Discovery({
+  token,
+  userId,
+}: {
+  token: string;
+  userId: string;
+}) {
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => {
     const restored = { ...blankFilters };
@@ -69,7 +75,10 @@ export function Discovery({ token, userId }: { token: string; userId: string }) 
     return restored;
   }, [params]);
   const requested = Number(params.get("page"));
-  const page = Number.isSafeInteger(requested) && requested > 0 && requested <= 1_000_000 ? requested : 1;
+  const page =
+    Number.isSafeInteger(requested) && requested > 0 && requested <= 1_000_000
+      ? requested
+      : 1;
   const [selected, setSelected] = useState<CatalogEvent | null>(null);
   function show(next: Filters, nextPage: number) {
     const search = new URLSearchParams();
@@ -105,7 +114,8 @@ export function Discovery({ token, userId }: { token: string; userId: string }) 
       </section>
       {!selected && pendingPurchaseKeys(userId).length > 0 && (
         <p className="notice" role="status">
-          A recent purchase needs checking. <Link to="/bookings">Check my bookings</Link>
+          A recent purchase needs checking.{" "}
+          <Link to="/bookings">Check my bookings</Link>
         </p>
       )}
       <FilterForm applied={filters} apply={(next) => show(next, 1)} />

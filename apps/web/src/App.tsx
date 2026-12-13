@@ -55,7 +55,11 @@ export default function App() {
         <Route
           path="*"
           element={
-            <Navigate to="/login" replace state={{ from: location.pathname, search: location.search }} />
+            <Navigate
+              to="/login"
+              replace
+              state={{ from: location.pathname, search: location.search }}
+            />
           }
         />
       </Routes>
@@ -118,8 +122,16 @@ export default function App() {
       </header>
       <main id="main" className="content">
         <Routes>
-          <Route path="/events" element={<Discovery token={session.token} userId={session.user.id} />} />
-          <Route path="/bookings" element={<History token={session.token} userId={session.user.id} />} />
+          <Route
+            path="/events"
+            element={
+              <Discovery token={session.token} userId={session.user.id} />
+            }
+          />
+          <Route
+            path="/bookings"
+            element={<History token={session.token} userId={session.user.id} />}
+          />
           {session.user.role === "ADMIN" && (
             <Route path="/admin" element={<Admin token={session.token} />} />
           )}
