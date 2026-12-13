@@ -130,13 +130,18 @@ export function bookingsRouter(ctx: Context) {
     res.json(rows.map(({ event, ...row }) => present(row, event.startsAt)));
   });
   router.post("/bookings/:id/cancel", async (req, res) => {
-    // The JSON parser leaves unsupported media types unread.
-    if (
-      req.body === undefined &&
-      (Number(req.headers["content-length"]) > 0 ||
-        req.headers["transfer-encoding"])
-    )
-      throw new Problem(400, "VALIDATION_ERROR", "Send a JSON request body.");
+    // An unsupported media type leaves the stream unread. Empty requests are valid
+    // even when the client uses chunked framing and omits Content-Length.
+    if (req.body === undefined) {
+      for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+        if (chunk.length)
+          throw new Problem(
+            400,
+            "VALIDATION_ERROR",
+            "Send a JSON request body.",
+          );
+      }
+    }
     z.strictObject({}).parse(req.body ?? {});
     res.json(
       await cancel(ctx, res.locals.user.id, z.uuid().parse(req.params.id)),
