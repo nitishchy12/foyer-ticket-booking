@@ -43,7 +43,15 @@ export function createApp(
   );
   app.get("/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/ready", async (_req, res) => {
-    await ctx.db.$queryRaw`SELECT 1`;
+    try {
+      await ctx.db.$queryRaw`SELECT 1`;
+    } catch {
+      throw new Problem(
+        503,
+        "SERVICE_UNAVAILABLE",
+        "Service temporarily unavailable. Try again.",
+      );
+    }
     res.json({ status: "ready" });
   });
   app.use("/api/auth", authRouter(ctx));
